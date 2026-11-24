@@ -8,6 +8,13 @@ groups:
         labels: {severity: critical}
         annotations: {summary: "{% raw %}{{ $labels.job }} {{ $labels.instance }} 응답 없음{% endraw %}"}
 
+      # 수집기는 살아 있고 Nginx만 죽으면 up은 1이라 위 규칙이 울리지 않는다(Nginx 장애 시험에서 확인)
+      - alert: Nginx중단
+        expr: nginx_up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "{% raw %}{{ $labels.instance }} Nginx 응답 없음{% endraw %}"}
+
       - alert: 앱서버모두중단
         expr: sum(up{job="app"}) == 0
         for: 30s

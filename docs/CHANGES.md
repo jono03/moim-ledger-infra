@@ -21,6 +21,7 @@
 | 11/22 | uvicorn 작업자 수 변수 `app_workers`(기본 1) | 확장 시험에서 작업자 1개가 병목임을 확인. 2로 올리면 200건/초 p95 3.2초 → 135ms. 앱 지표가 작업자별로 따로 세져 기본은 1 | `evidence/load/summary.md` | 값만 바꿔 앱 역할 재적용 |
 | 11/23 | redis 역할: 비밀번호 설정을 먼저 반영(`flush_handlers`)한 뒤 복제를 걸고, 비밀번호 없이 접속되면 구축 실패 | 처음부터 구축하면 redis2가 비밀번호 없이 열려 Sentinel이 붙지 못하고 전환이 안 됨 | `evidence/infra-findings.md` 39, `evidence/redis/redis-1123-nofailover`, `redis-1123d` | 두 작업 삭제 |
 | 11/24 | mon 고정 IP 10.10.1.20 → 10.10.1.21 | 재생성(final5)에서 mon만 CloudStack 530으로 계속 생성 실패. 예전 IP가 풀리지 않은 것으로 추정 | `evidence/infra-findings.md` 40, `evidence/rebuild/summary.md` | `terraform/infra/compute.tf`에서 IP를 되돌리고 apply(측정 스크립트 주소도 같이) |
+| 11/24 | 알림 규칙 `Nginx중단`(`nginx_up == 0`, 1분 지속) 추가 | Nginx 프로세스만 죽으면 수집기는 살아 있어 `서버응답없음`(`up == 0`)이 울리지 않음 | `evidence/infra-findings.md` 42, `evidence/nginx/summary.md` | `roles/monitoring/templates/rules.yml.j2`에서 규칙을 지우고 monitoring 역할 다시 적용 |
 
 ## 남은 위험
 

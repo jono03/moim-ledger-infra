@@ -1,7 +1,7 @@
 # 캡처 목록
 
 보고서 본문의 "캡처 NNN"은 이 폴더의 `NNN_*.png`를 가리킨다.
-- 실행: 11/23(046·047은 11/24)에 macOS 터미널에서 명령을 실행하고 창을 찍음 (`docs/report/term_capture.py`)
+- 실행: 11/23(046 이후는 11/24)에 macOS 터미널에서 명령을 실행하고 창을 찍음 (`docs/report/term_capture.py`)
 - 기록: 측정 때 남은 기록 파일을 터미널에 띄워 찍음
 - 화면: 브라우저 화면(서비스는 시연 영상 `evidence/video/demo.mp4`에서 뽑음)
 IP는 `tests/mask_ip.sh`로 서버 이름이나 x.x.x.x로, 은행 키는 앞부분만 남기고 가렸다.
@@ -40,8 +40,8 @@ IP는 `tests/mask_ip.sh`로 서버 이름이나 x.x.x.x로, 은행 키는 앞부
 | 030 | S1 네트워크 분리 final-part(11/22) | 기록 | `030_s1_partition_1122.png` |
 | 031 | S1 네트워크 분리 실행 part-1123(11/23) | 실행 | `031_s1_partition_run_1123.png` |
 | 032 | Redis 장애: Sentinel 전환 redis-after(11/22) | 기록 | `032_redis_1122.png` |
-| 033 | Redis 장애 실행 redis-1123(기록 redis-1123-nofailover): 전환 안 됨(버그 발견, 11/23) | 실행 | `033_redis_run_nofailover_1123.png` |
-| 034 | Redis 장애 실행 redis-1123d: redis2 비밀번호를 고친 뒤(11/23) | 실행 | `034_redis_run_fixed_1123.png` |
+| 033 | Redis 장애 실행 redis-1123: 전환 안 됨(버그 발견, 11/23) | 실행 | `033_redis_run_nofailover_1123.png` |
+| 034 | Redis 장애 실행 redis-1123b: 고친 뒤(11/23) | 실행 | `034_redis_run_fixed_1123.png` |
 | 035 | 앱 서버 1대 장애 app-down(11/23 새벽) | 기록 | `035_app_down_1123a.png` |
 | 036 | 앱 서버 1대 장애 실행 app-1123(11/23) | 실행 | `036_app_down_run_1123.png` |
 | 037 | 은행 느림·중단 final-bank(11/22) | 기록 | `037_bank_1122.png` |
@@ -56,3 +56,6 @@ IP는 `tests/mask_ip.sh`로 서버 이름이나 x.x.x.x로, 은행 키는 앞부
 | 046 | 고친 Redis 역할로 재생성 final5: 점검 결과, Sentinel이 redis2를 대기 서버로 봄, 두 Redis 모두 NOAUTH(mon은 IP를 바꿔 final5-keep8에서 생성, 11/24) | 기록 | `046_rebuild_final5_check.png` |
 | 047 | 재생성 final5 구성에서 Redis 장애 실행 redis-final5: 손으로 고친 것 없이 전환(11/24) | 실행 | `047_redis_run_final5.png` |
 | 048 | GitHub Actions 점검 통과: fmt, validate, tflint, trivy, 정책 단위 시험, gitleaks(11/24) | 화면 | `048_github_actions.png` |
+| 049 | Nginx 1대 장애 실행 nginx-1124: 실패 7/3,601, 쓰기 유실 0, 알림 없음(11/24) | 실행 | `049_nginx_run_1124.png` |
+| 050 | Nginx 장애 중 Prometheus 값: 수집기 up=1, nginx_up=0, Nginx 알림 규칙 없음(11/24) | 실행 | `050_nginx_alert_gap.png` |
+| 051 | Nginx중단 알림 규칙 추가 뒤 재시험 nginx-1124b: 알림 +90초(11/24) | 실행 | `051_nginx_run_after_rule.png` |

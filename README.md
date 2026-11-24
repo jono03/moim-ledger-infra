@@ -29,6 +29,7 @@
 | 부하 | 피크 목표 100건/초에서 p95 읽기 87ms·쓰기 89ms, 실패 0. 200건/초는 앱 작업자 2개로 p95 135ms | 리포트 7.1, `evidence/load/` |
 | S1 DB 장애 | 쓰기 공백 약 100초(수동 승격) → 29~34초(Patroni 자동 전환, 3회). 응답 200 쓰기 유실 0 | 리포트 8장, `scenarios/s1/` |
 | S1 네트워크 분리 | 예전 주 서버가 스스로 강등, 장부 갈라짐 없음, 유실 0 | 리포트 8.5 |
+| Nginx 장애 | 1대를 죽여도 실패 7/3,601, 쓰기 유실 0. 시험으로 알림 공백을 찾아 `Nginx중단` 규칙 추가, 재시험에서 90초 뒤 알림 | 리포트 7.2, `evidence/nginx/` |
 | Redis 장애 | 5.9·6.6·6.6초 만에 전환(3회째는 처음부터 다시 만든 구성), 다시 로그인 0 | 리포트 7.2, `evidence/redis/` |
 | S4 은행 키 유출 | 탐지 18~19초, 키 교체로 차단 19~24초, 앱 서버 인터넷 통신 차단 | 리포트 9장, `scenarios/s4/` |
 | 백업 복구 | 복호화·복원 5~6초, 원본과 일치. RPO는 백업 주기 15분 | 리포트 7.4, `evidence/backup/` |
@@ -81,6 +82,7 @@ cd config/ansible && ansible-playbook reset.yml   # 시연 데이터 초기화
 | 용량 시험 | `tests/capacity_run.sh <이름> "20 50 100"` | `evidence/load/` |
 | Redis 주 서버 장애 | `tests/redis_measure.sh <이름>` | `evidence/redis/` |
 | 앱 서버 1대 장애 | `tests/app_measure.sh <이름>` | `evidence/app/` |
+| Nginx 1대 장애 | `tests/nginx_measure.sh <이름>` | `evidence/nginx/` |
 | 은행 지연·중단 | `tests/bank_measure.sh <이름>` | `evidence/bank/` |
 
 ## 알려진 문제

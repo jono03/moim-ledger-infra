@@ -56,6 +56,10 @@ ITEMS = [
     ("045", IMG / "c5_s4_alerts.png", "s4_grafana_alerts", "S4 Grafana 알림 목록: 은행키외부사용(final-s4cap)", "화면"),
     ("046", CAP / "E09_rebuild_final5_check.png", "rebuild_final5_check", "고친 Redis 역할로 재생성 final5: 점검 결과, Sentinel이 redis2를 대기 서버로 봄, 두 Redis 모두 NOAUTH(mon은 IP를 바꿔 final5-keep8에서 생성, 11/24)", "기록"),
     ("047", CAP / "E10_redis_run_final5.png", "redis_run_final5", "재생성 final5 구성에서 Redis 장애 실행 redis-final5: 손으로 고친 것 없이 전환(11/24)", "실행"),
+    ("048", CAP / "048_github_actions.png", "github_actions", "GitHub Actions 점검 통과: fmt, validate, tflint, trivy, 정책 단위 시험, gitleaks(11/24)", "화면"),
+    ("049", CAP / "E11_nginx_run.png", "nginx_run_1124", "Nginx 1대 장애 실행 nginx-1124: 실패 7/3,601, 쓰기 유실 0, 알림 없음(11/24)", "실행"),
+    ("050", CAP / "E12_nginx_alert_gap.png", "nginx_alert_gap", "Nginx 장애 중 Prometheus 값: 수집기 up=1, nginx_up=0, Nginx 알림 규칙 없음(11/24)", "실행"),
+    ("051", CAP / "E13_nginx_run_after.png", "nginx_run_after_rule", "Nginx중단 알림 규칙 추가 뒤 재시험 nginx-1124b: 알림 +90초(11/24)", "실행"),
 ]
 
 
@@ -65,16 +69,16 @@ def main():
     if missing:
         raise SystemExit("없는 파일: " + ", ".join(missing))
     for num, src, name, desc, kind in ITEMS:
-        if src.exists():
+        if src.exists() and src != CAP / f"{num}_{name}.png":
             shutil.copy2(src, CAP / f"{num}_{name}.png")
-    for num, src, *_ in ITEMS:  # 옮긴 원본 정리(번호 붙은 사본만 남김)
-        if src.parent == CAP and src.exists():
+    for num, src, name, *_ in ITEMS:  # 옮긴 원본 정리(번호 붙은 사본만 남김)
+        if src.parent == CAP and src.exists() and src != CAP / f"{num}_{name}.png":
             src.unlink()
     for f in IMG.glob("[sc][0-9]_*.png"):
         f.unlink()
     rows = ["# 캡처 목록", "",
             "보고서 본문의 \"캡처 NNN\"은 이 폴더의 `NNN_*.png`를 가리킨다.",
-            "- 실행: 11/23(046·047은 11/24)에 macOS 터미널에서 명령을 실행하고 창을 찍음 (`docs/report/term_capture.py`)",
+            "- 실행: 11/23(046 이후는 11/24)에 macOS 터미널에서 명령을 실행하고 창을 찍음 (`docs/report/term_capture.py`)",
             "- 기록: 측정 때 남은 기록 파일을 터미널에 띄워 찍음",
             "- 화면: 브라우저 화면(서비스는 시연 영상 `evidence/video/demo.mp4`에서 뽑음)",
             "IP는 `tests/mask_ip.sh`로 서버 이름이나 x.x.x.x로, 은행 키는 앞부분만 남기고 가렸다.", "",

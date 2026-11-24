@@ -71,6 +71,9 @@ SPECS.update({
     108: ("E08_s4_run.png", "S4 은행 키 유출 실행 s4-1123", ".", ["bash tests/s4_measure.sh s4-1123" + M], 150, 10),
     109: ("E09_rebuild_final5_check.png", "고친 Redis 역할로 재생성 final5 (mon은 IP를 바꿔 final5-keep8에서 생성): 점검 결과", ".", ["cat evidence/rebuild/final5-keep8/timeline.txt" + M], 150, 10),
     110: ("E10_redis_run_final5.png", "재생성 final5 구성에서 Redis 주 서버 장애 실행 redis-final5 (손으로 고친 것 없음)", ".", ["bash tests/redis_measure.sh redis-final5" + M], 150, 10),
+    111: ("E11_nginx_run.png", "Nginx 1대 장애 실행 nginx-1124", ".", ["bash tests/nginx_measure.sh nginx-1124" + M], 150, 10),
+    112: ("E12_nginx_alert_gap.png", "Nginx 장애 중 Prometheus 값: up=1, nginx_up=0, Nginx 알림 규칙 없음", ".", ["bash tests/nginx_alert_check.sh nginx-1124" + M], 120, 11),
+    113: ("E13_nginx_run_after.png", "Nginx중단 알림 규칙을 넣은 뒤 Nginx 1대 장애 재시험 nginx-1124b", ".", ["bash tests/nginx_measure.sh nginx-1124b" + M], 150, 10),
 })
 AFTER = {102: "cd config/ansible && ../../.venv/bin/ansible-playbook s1-auto-restore.yml",
          103: "cd config/ansible && ../../.venv/bin/ansible-playbook s1-auto-restore.yml"}
@@ -86,7 +89,13 @@ def shoot(n):
     wid = osa(f'''tell application "Terminal"
   activate
   set t to do script "cd '{path}'; export PS1='$ '"
-  set w to front window
+  -- 앞쪽 창이 아니라 방금 만든 탭이 들어 있는 창을 고른다(다른 터미널 창을 쓰는 중이어도 섞이지 않게)
+  set w to missing value
+  set tt to tty of t
+  repeat with x in windows
+    if tty of selected tab of x is tt then set w to x
+  end repeat
+  if w is missing value then error "새 창을 찾지 못함"
   set font size of t to {size}
   set number of columns of t to {cols}
   set number of rows of t to 70
