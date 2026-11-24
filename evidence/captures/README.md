@@ -55,3 +55,4 @@ IP는 `tests/mask_ip.sh`로 서버 이름이나 x.x.x.x로, 은행 키는 앞부
 | 045 | S4 Grafana 알림 목록: 은행키외부사용(final-s4cap) | 화면 | `045_s4_grafana_alerts.png` |
 | 046 | 고친 Redis 역할로 재생성 final5: 점검 결과, Sentinel이 redis2를 대기 서버로 봄, 두 Redis 모두 NOAUTH(mon은 IP를 바꿔 final5-keep8에서 생성, 11/24) | 기록 | `046_rebuild_final5_check.png` |
 | 047 | 재생성 final5 구성에서 Redis 장애 실행 redis-final5: 손으로 고친 것 없이 전환(11/24) | 실행 | `047_redis_run_final5.png` |
+| 048 | GitHub Actions 점검 통과: fmt, validate, tflint, trivy, 정책 단위 시험, gitleaks(11/24) | 화면 | `048_github_actions.png` |

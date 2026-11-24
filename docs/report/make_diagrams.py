@@ -98,13 +98,13 @@ def d_problem():
 
 def d_arch():
     b = []
-    b.append(box(70, 16, 190, 44, "사용자", "브라우저, HTTPS", "box"))
-    b.append(box(330, 16, 190, 44, "관리자", "학교 VPN 대역만", "box"))
+    b.append(box(140, 16, 190, 44, "사용자", "브라우저, HTTPS", "box"))
+    b.append(box(370, 16, 190, 44, "관리자", "학교 VPN 대역만", "box"))
     b.append(zone(30, 84, 600, 470, "서비스 VPC  10.10.0.0/16", "box", dashed=True))
     b.append(f"<rect x='50' y='110' width='560' height='34' rx='6' fill='#f7f7f7' stroke='#9a9a9a'/>")
     b.append(t(330, 132, "가상 라우터: LB(80·443 → Nginx 2대), 포트포워딩(22 → 배스천), NAT", 12.5))
-    b.append(arrow([(165, 60), (165, 108)]))
-    b.append(arrow([(425, 60), (425, 108)]))
+    b.append(arrow([(235, 60), (235, 108)]))
+    b.append(arrow([(465, 60), (465, 108)]))
     b.append(zone(50, 156, 560, 118, "공개 구역 10.10.1.0/24", "pub"))
     for i, (n, s) in enumerate([("nginx1", "TLS, 분배"), ("nginx2", "TLS, 분배"), ("bastion", "관리 접속"), ("mon", "감시, 3번째 표")]):
         b.append(box(66 + i * 134, 190, 122, 64, n, s, "pub"))

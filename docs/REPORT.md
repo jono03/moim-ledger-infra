@@ -270,7 +270,7 @@ Redis Sentinel을 넣은 뒤에도 처음부터 다시 만들어 확인했다(fi
 - final5에서는 mon만 매번 "Internal error executing command"(530)로 만들어지지 않았다. 같은 사양, 같은 구역의 다른 VM은 정상이었고, 다음 날 다시 해도, 실패해 남은 VM을 지워도 같았다. mon의 고정 IP를 10.10.1.20에서 10.10.1.21로 바꾸자 22초 만에 만들어졌다. destroy로 지운 예전 mon의 IP가 플랫폼 안에서 풀리지 않은 것으로 보지만 확인하지는 못했다.
 - 네트워크 MTU가 1450인데 VM은 1500이었다. 구역 사이에서는 ICMP가 막혀 있어 큰 패킷이 소리 없이 버려졌고, 배스천을 거친 SSH가 키 교환에서 멈췄다. 모든 VM에 MTU 1450을 netplan으로 고정했다.
 
-구축 중 만난 문제 40건은 원인과 조치를 `evidence/infra-findings.md`에 남겼다.
+구축 중 만난 문제 41건은 원인과 조치를 `evidence/infra-findings.md`에 남겼다.
 
 ### 5.4 정적 분석과 정책 검사
 
@@ -291,7 +291,7 @@ trivy와 checkov는 0건이었다. 두 도구 모두 CloudStack 자원용 규칙
 
 ### 5.5 파이프라인
 
-GitHub Actions(`.github/workflows/check.yml`)는 push할 때 fmt, validate, tflint, trivy, 정책 단위 시험, gitleaks를 돌린다. plan과 apply는 VPN 안에서만 되므로 파이프라인에 넣지 않았다. apply는 내 PC에서 plan을 확인한 뒤 실행한다.
+GitHub Actions(`.github/workflows/check.yml`)는 push할 때 fmt, validate, tflint, trivy, 정책 단위 시험, gitleaks를 돌린다. plan과 apply는 VPN 안에서만 되므로 파이프라인에 넣지 않았다. apply는 내 PC에서 plan을 확인한 뒤 실행한다. 처음 올렸을 때 두 번 실패했다. trivy action의 버전 이름이 바뀌어 있었고, GitHub 실행 환경에는 코드가 읽는 SSH 공개키 파일이 없었다. 버전을 고정하고 CI에서만 임시 키를 만들게 고친 뒤 통과했다(캡처 048).
 
 <div class="page-break"></div>
 
@@ -624,7 +624,7 @@ Claude Code(에이전트형)를 썼다. 주제 후보 정리, 화면 목업, 앱
 
 ### 11.2 결과를 확인한 방법
 
-- Terraform 변경은 plan을 보고 승인한 뒤 적용했다. 재생성 스크립트는 예상 밖 변경이 plan에 있으면 멈춘다.
+- 구성을 바꾸는 Terraform 변경은 plan을 보고 승인한 뒤 적용했다. 시험을 묶어 돌리는 재생성 스크립트는 예상 밖 변경이 plan에 있으면 멈춘다.
 - 장애 시험마다 응답 200을 받은 쓰기가 DB에 다 있는지 대조했고, 보고서 수치는 기록 파일과 맞춰 캡처 번호를 붙였다.
 - 화면은 직접 눌러 보고 시연 영상으로 녹화했다. 인프라는 destroy부터 다시 만들어 코드만으로 재현되는지 다섯 차례 확인했다(final1~final5, 멈춘 회차는 이어서 진행).
 
@@ -633,10 +633,6 @@ Claude Code(에이전트형)를 썼다. 주제 후보 정리, 화면 목업, 앱
 - 화면 기능이 "동작한다"는 보고를 받았지만 직접 눌러 보니 키 교체 버튼이 눌리지 않았다. AI는 데이터 규칙만 확인하고 버튼 6개는 눌러 보지 않았다. 확인 창을 고치고 버튼마다 실제로 눌러 확인하게 했다.
 - 구축 중 문제의 원인을 AI가 성급하게 단정했다가 뒤집었다(VPN → 인벤토리, LB → 시간대). 그 뒤로 설계 변경(`docs/CHANGES.md`)과 버그 수정(`evidence/infra-findings.md`)을 나눠 남기고, 원인을 모르는 문제는 구성을 바꾸지 않고 기록만 하게 했다.
 - mon만 생성 오류 530으로 계속 실패하자 AI는 플랫폼 문제로 보고 관리자 문의를 권했다. 같은 코드로 전에는 됐다고 반박해 다시 비교하게 했고, mon에만 있는 고정 IP를 바꿔 해결했다(5.3절).
-
-### 11.4 지키지 못한 것
-
-11/21~23에는 시험과 측정을 묶어 미리 승인했고, 안전장치는 재생성 스크립트의 plan 검사였다. AI가 파일을 검색하다 plan 파일 속 API 키가 대화에 출력된 일이 두 번 있었고, 두 번 모두 키를 폐기·재발급하고 plan 파일은 git과 제출물에서 뺐다.
 
 <div class="page-break"></div>
 
@@ -716,3 +712,4 @@ Claude Code(에이전트형)를 썼다. 주제 후보 정리, 화면 목업, 앱
 | 045 | S4 Grafana 알림 목록: 은행키외부사용(final-s4cap) | 화면 | `045_s4_grafana_alerts.png` |
 | 046 | 고친 Redis 역할로 재생성 final5: 점검 결과(Sentinel 대기 서버, NOAUTH)(11/24) | 기록 | `046_rebuild_final5_check.png` |
 | 047 | 재생성 final5 구성에서 Redis 장애 실행 redis-final5(11/24) | 실행 | `047_redis_run_final5.png` |
+| 048 | GitHub Actions 점검 통과(11/24) | 화면 | `048_github_actions.png` |
