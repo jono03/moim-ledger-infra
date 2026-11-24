@@ -18,13 +18,13 @@ jobs:
       - run: terraform validate
       - uses: terraform-linters/setup-tflint@v4
       - run: tflint --init && tflint --recursive
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: terraform/infra
           exit-code: "1"
           severity: HIGH,CRITICAL
-      - uses: open-policy-agent/setup-opa@v2
+      - uses: open-policy-agent/setup-opa@v2.4.0
       - name: 정책 규칙이 일부러 어긴 입력을 걸러내는지
         run: opa test ../policy -v
       - uses: gitleaks/gitleaks-action@v2
