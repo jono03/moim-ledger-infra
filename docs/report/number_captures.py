@@ -60,6 +60,7 @@ ITEMS = [
     ("049", CAP / "E11_nginx_run.png", "nginx_run_1124", "Nginx 1대 장애 실행 nginx-1124: 실패 7/3,601, 쓰기 유실 0, 알림 없음(11/24)", "실행"),
     ("050", CAP / "E12_nginx_alert_gap.png", "nginx_alert_gap", "Nginx 장애 중 Prometheus 값: 수집기 up=1, nginx_up=0, Nginx 알림 규칙 없음(11/24)", "실행"),
     ("051", CAP / "E13_nginx_run_after.png", "nginx_run_after_rule", "Nginx중단 알림 규칙 추가 뒤 재시험 nginx-1124b: 알림 +90초(11/24)", "실행"),
+    ("052", CAP / "C27_vpc_redundant.png", "vpc_redundant", "Solid Cloud 콘솔의 서비스 VPC: Redundant VPC offering, Redundant VPC true(11/24, 콘솔 주소는 잘라 냄)", "화면"),
 ]
 
 

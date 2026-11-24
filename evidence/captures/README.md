@@ -59,3 +59,4 @@ IP는 `tests/mask_ip.sh`로 서버 이름이나 x.x.x.x로, 은행 키는 앞부
 | 049 | Nginx 1대 장애 실행 nginx-1124: 실패 7/3,601, 쓰기 유실 0, 알림 없음(11/24) | 실행 | `049_nginx_run_1124.png` |
 | 050 | Nginx 장애 중 Prometheus 값: 수집기 up=1, nginx_up=0, Nginx 알림 규칙 없음(11/24) | 실행 | `050_nginx_alert_gap.png` |
 | 051 | Nginx중단 알림 규칙 추가 뒤 재시험 nginx-1124b: 알림 +90초(11/24) | 실행 | `051_nginx_run_after_rule.png` |
+| 052 | Solid Cloud 콘솔의 서비스 VPC: Redundant VPC offering, Redundant VPC true(11/24, 콘솔 주소는 잘라 냄) | 화면 | `052_vpc_redundant.png` |
