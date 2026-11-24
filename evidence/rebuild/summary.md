@@ -26,7 +26,7 @@ destroy부터 다시 만든 구성에서 점검 결과: 기반 점검 통과, AP
 
 destroy 106초, apply에서 VM 12대는 정상이고 mon만 CloudStack 530으로 실패했다. `--keep`으로 일곱 번(final5-keep~keep7) 다시 해도 매번 1초 만에 실패해서, mon 고정 IP를 10.10.1.20에서 10.10.1.21로 바꿨다(`evidence/infra-findings.md` 40). final5-keep8에서 mon 22초, SSH 대기 288초(13대 모두 3분 안에 안 열려 재부팅), Ansible 662초, 외부 통신 닫기 11초, 전체 994초.
 
-점검: 기반 점검 통과, API 36/36, Prometheus 대상 21개 up, Patroni db1 Leader + db2 Sync Standby(지연 0). Sentinel 세 곳 모두 주 서버 redis1, 대기 서버 redis2는 `flags=slave`. redis1·redis2 모두 비밀번호 없이 PING하면 NOAUTH. 이 구성에서 Redis 장애 시험(`evidence/redis/redis-final5`)은 7.3초 만에 전환됐다.
+점검: 기반 점검 통과, API 36/36, Prometheus 대상 21개 up, Patroni db1 Leader + db2 Sync Standby(지연 0). Sentinel 세 곳 모두 주 서버 redis1, 대기 서버 redis2는 `flags=slave`. redis1·redis2 모두 비밀번호 없이 PING하면 NOAUTH. 이 구성에서 Redis 장애 시험(`evidence/redis/redis-final5`)은 6.6초 만에 전환됐다.
 
 ## 다른 회차
 

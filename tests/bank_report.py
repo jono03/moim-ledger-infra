@@ -40,7 +40,7 @@ for line in open(f"{d}/sync.log", encoding="utf-8", errors="replace"):
     if m:
         syncs.append((int(m[1]), int(m[2]), int(m[3]), m[4]))
 
-print("사용자 요청 (LB 연결 끊김 1220은 은행과 무관해 따로 셈)")
+print("사용자 요청 (LB 연결 끊김(k6 오류 코드 1220)은 은행과 무관해 따로 셈)")
 print(f"{'구간':8} {'종류':6} {'요청':>5} {'실패':>4} {'LB끊김':>6} {'p95 ms':>7}")
 for _, _, n in bounds:
     for kind in ("read", "write"):
