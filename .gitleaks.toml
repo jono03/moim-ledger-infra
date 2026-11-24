@@ -1,0 +1,17 @@
+# 기본 규칙에 더해, terraform show -json 결과에 평문으로 남는 민감 변수를 잡는다.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "terraform-plan-sensitive-variable"
+description = "Terraform plan JSON에 들어간 API 키·비밀 값"
+regex = '''"(?:api_key|secret_key|[a-z_]*password)"\s*:\s*\{\s*"value"\s*:\s*"([^"]{12,})"'''
+secretGroup = 1
+keywords = ["api_key", "secret_key", "password"]
+
+# S4: 은행 연결 키는 형식이 정해져 있다(garam_ + 32자). 변수 이름에 key가 없어도 잡는다
+[[rules]]
+id = "garam-bank-api-key"
+description = "가람은행(가짜 은행) 연결 키"
+regex = '''garam_[A-Za-z0-9_-]{32}'''
+keywords = ["garam_"]

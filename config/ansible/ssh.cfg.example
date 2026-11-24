@@ -1,0 +1,16 @@
+# 배스천을 거쳐 서비스 VPC 안으로 들어가는 SSH 설정. tests/rebuild.sh가 BASTION_IP를 terraform output의 주소로 바꿔 ssh.cfg를 만든다(ssh.cfg는 git 제외).
+Host moim-bastion
+  HostName BASTION_IP
+  User ubuntu
+  IdentityFile ~/.ssh/moim_ed25519
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new
+  UserKnownHostsFile ~/.ssh/known_hosts_moim
+
+Host 10.10.*
+  User ubuntu
+  IdentityFile ~/.ssh/moim_ed25519
+  IdentitiesOnly yes
+  ProxyJump moim-bastion
+  StrictHostKeyChecking accept-new
+  UserKnownHostsFile ~/.ssh/known_hosts_moim

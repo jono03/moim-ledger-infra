@@ -1,0 +1,26 @@
+23:56:20 [+0s] 1. destroy
+23:56:21 [+1s]    Plan: 0 to add, 0 to change, 44 to destroy.
+23:58:05 [+105s]    (104초, exit 0)
+23:58:05 [+105s] 2. apply (VM 동시 생성 3개, 구축 동안만 앱 구역 외부 통신 열기)
+23:58:05 [+105s]    Plan: 44 to add, 0 to change, 0 to destroy.
+00:02:37 [+377s]    (272초, exit 0)
+   VM: app2 1m19s db1 1m27s app1 16s bastion 1m33s redis2 16s db2 10s bank 16s loadgen 10s nginx2 15s mon 15s backup 16s nginx1 16s redis1 22s 
+00:02:37 [+377s] 3. 인벤토리, 예전 호스트 키·SSH 연결 정리
+00:02:37 [+377s]    VM 13대
+00:02:37 [+377s] 4. SSH 대기 (최대 10분. 3분 넘게 안 열리는 VM은 한 번 재부팅)
+00:02:49 [+389s]    13/13대 접속됨
+00:02:49 [+389s] 5. Ansible site.yml
+00:16:45 [+1225s]    (836초, exit 4)
+00:16:46 [+1226s]    실패 대상: [moim-backup]: [moim-nginx2]:  → 한 번 더 (멱등)
+00:19:34 [+1394s]    (168초, exit 0)
+00:19:34 [+1394s] 6. 앱 구역 외부 통신 닫기 (기본값)
+00:19:35 [+1395s]    Plan: 0 to add, 1 to change, 0 to destroy.
+00:19:51 [+1411s]    (16초, exit 0)
+00:19:51 [+1411s] 7. 점검
+00:20:04 [+1424s]    기반 점검: 전부 통과
+00:20:20 [+1440s]    API 점검: PASS 36 FAIL 0
+   Prometheus 대상 21 {'up': 21}
+   moim-db1 | CHANGED | rc=0 >>
+   | moim-db1 | x.x.x.x | Leader       | running   |  2 |           |
+   | moim-db2 | x.x.x.x | Sync Standby | streaming |  2 |         0 |
+00:20:22 [+1442s] 끝 (전체 1442초)

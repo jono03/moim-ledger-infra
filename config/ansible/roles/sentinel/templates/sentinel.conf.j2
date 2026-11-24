@@ -1,0 +1,17 @@
+# Ansible이 처음 한 번만 쓴다. 그 뒤로는 Sentinel이 스스로 고쳐 쓴다(지금 주 서버, 다른 Sentinel 목록)
+port 26379
+bind 0.0.0.0
+protected-mode yes
+requirepass {{ redis_password }}
+sentinel sentinel-pass {{ redis_password }}
+pidfile /run/sentinel/redis-sentinel.pid
+logfile /var/log/redis/redis-sentinel.log
+dir /var/lib/redis
+sentinel resolve-hostnames no
+sentinel announce-ip {{ ansible_host }}
+# 주 서버가 5초 응답이 없으면 이 Sentinel이 "주관적 다운", 2개 이상이 동의하면 "객관적 다운" → 승격
+sentinel monitor {{ redis_sentinel_master }} {{ redis_primary }} 6379 2
+sentinel auth-pass {{ redis_sentinel_master }} {{ redis_password }}
+sentinel down-after-milliseconds {{ redis_sentinel_master }} 5000
+sentinel failover-timeout {{ redis_sentinel_master }} 30000
+sentinel parallel-syncs {{ redis_sentinel_master }} 1

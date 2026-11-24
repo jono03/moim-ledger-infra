@@ -1,0 +1,55 @@
+# Ansible이 관리. 기존 PostgreSQL(데이터·설정 위치 그대로)을 Patroni가 넘겨받는다
+scope: {{ patroni_scope }}
+name: {{ inventory_hostname }}
+
+restapi:
+  listen: 0.0.0.0:8008
+  connect_address: {{ ansible_host }}:8008
+  authentication:           # 전환·재시작 같은 쓰기 요청에만 적용. 상태 조회와 /metrics는 그대로 열림
+    username: patroni
+    password: "{{ patroni_rest_password }}"
+
+etcd3:
+  hosts:
+{% for h in etcd_members %}
+    - {{ hostvars[h]['ansible_host'] }}:2379
+{% endfor %}
+
+bootstrap:
+  dcs:
+    ttl: 30                 # 주 서버 표시가 30초 안 갱신되면 죽은 것으로 본다
+    loop_wait: 10
+    retry_timeout: 10
+    maximum_lag_on_failover: 1048576
+    synchronous_mode: true          # 동기 대기 서버만 승격 후보 → 확정된 쓰기는 잃지 않는다
+    synchronous_mode_strict: false  # 대기 서버가 죽으면 주 서버 혼자라도 쓰기를 받는다(그동안만 유실 위험)
+    postgresql:
+      use_pg_rewind: false
+
+postgresql:
+  listen: "127.0.0.1,{{ ansible_host }}:5432"
+  connect_address: {{ ansible_host }}:5432
+  data_dir: /var/lib/postgresql/16/main
+  config_dir: /etc/postgresql/16/main
+  bin_dir: /usr/lib/postgresql/16/bin
+  pgpass: /var/lib/postgresql/.pgpass_patroni
+  use_unix_socket: true
+  authentication:
+    superuser:
+      username: postgres    # 로컬은 소켓 peer. 다른 DB 서버에 붙을 때(타임라인 비교)는 비밀번호
+      password: "{{ db_superuser_password }}"
+    replication:
+      username: replicator
+      password: "{{ db_replication_password }}"
+  parameters:
+    unix_socket_directories: /var/run/postgresql
+  # 예전 주 서버가 다시 붙을 때 타임라인이 갈라져 있으면 지우고 새로 복사한다(데이터가 작아 몇 초)
+  remove_data_directory_on_diverged_timelines: true
+  remove_data_directory_on_rewind_failure: true
+  create_replica_methods: [basebackup]
+  basebackup:
+    checkpoint: fast
+
+tags:
+  nofailover: false
+  noloadbalance: false

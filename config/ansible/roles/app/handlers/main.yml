@@ -1,0 +1,5 @@
+- name: restart app
+  ansible.builtin.systemd:
+    name: moim-app
+    state: restarted
+    daemon_reload: true

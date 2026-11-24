@@ -1,0 +1,128 @@
+- name: 지표 저장용 데이터 디스크
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: datadisk
+  vars:
+    mount_point: /var/lib/prometheus
+
+- name: Prometheus와 Alertmanager 설치
+  ansible.builtin.apt:
+    name: [prometheus, prometheus-alertmanager, apt-transport-https, gnupg]
+    state: present
+
+- name: 데이터 디렉터리 권한
+  ansible.builtin.file:
+    path: /var/lib/prometheus
+    owner: prometheus
+    group: prometheus
+    recurse: false
+
+- name: 수집 대상과 알림 규칙
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/prometheus/{{ item }}"
+    mode: "0644"
+  loop: [prometheus.yml, rules.yml]
+  notify: reload prometheus
+
+- name: 설정 검사
+  ansible.builtin.command: promtool check config /etc/prometheus/prometheus.yml
+  changed_when: false
+
+- name: Alertmanager 설정 (외부 발송 없이 화면과 API로 확인)
+  ansible.builtin.copy:
+    dest: /etc/prometheus/alertmanager.yml
+    mode: "0644"
+    content: |
+      route:
+        receiver: log
+        group_by: [alertname]
+        group_wait: 10s
+        repeat_interval: 1h
+      receivers:
+        - name: log
+  notify: restart alertmanager
+
+- name: Grafana 저장소 키
+  ansible.builtin.get_url:
+    url: https://apt.grafana.com/gpg.key
+    dest: /etc/apt/keyrings/grafana.asc
+    mode: "0644"
+
+- name: Grafana 저장소
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/grafana.list
+    mode: "0644"
+    content: "deb [signed-by=/etc/apt/keyrings/grafana.asc] https://apt.grafana.com stable main\n"
+
+- name: Grafana 설치
+  ansible.builtin.apt:
+    name: grafana
+    state: present
+    update_cache: true
+
+- name: Grafana 관리자 비밀번호와 익명 접속 끄기
+  ansible.builtin.copy:
+    dest: /etc/grafana/grafana.ini
+    owner: root
+    group: grafana
+    mode: "0640"
+    content: |
+      [security]
+      admin_user = admin
+      admin_password = {{ grafana_admin_password }}
+      [auth.anonymous]
+      enabled = false
+      [analytics]
+      reporting_enabled = false
+      check_for_updates = false
+  no_log: true
+  notify: restart grafana
+
+- name: Grafana 데이터 소스와 대시보드 연결
+  ansible.builtin.copy:
+    dest: "/etc/grafana/provisioning/{{ item.dir }}/moim.yml"
+    mode: "0644"
+    content: "{{ item.content }}"
+  loop:
+    - dir: datasources
+      content: |
+        apiVersion: 1
+        datasources:
+          - name: Prometheus
+            type: prometheus
+            uid: prom
+            url: http://127.0.0.1:9090
+            isDefault: true
+    - dir: dashboards
+      content: |
+        apiVersion: 1
+        providers:
+          - name: moim
+            folder: 모임장부
+            type: file
+            options:
+              path: /var/lib/grafana/dashboards
+  notify: restart grafana
+
+- name: 대시보드 폴더
+  ansible.builtin.file:
+    path: /var/lib/grafana/dashboards
+    state: directory
+    owner: grafana
+    mode: "0755"
+
+- name: 대시보드 파일
+  ansible.builtin.copy:
+    src: dashboard.json
+    dest: /var/lib/grafana/dashboards/moim.json
+    owner: grafana
+    mode: "0644"
+  notify: restart grafana
+
+- name: 켜기
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [prometheus, prometheus-alertmanager, grafana-server]

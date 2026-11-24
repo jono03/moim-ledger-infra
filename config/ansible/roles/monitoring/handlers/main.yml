@@ -1,0 +1,14 @@
+- name: reload prometheus
+  ansible.builtin.service:
+    name: prometheus
+    state: reloaded
+
+- name: restart alertmanager
+  ansible.builtin.service:
+    name: prometheus-alertmanager
+    state: restarted
+
+- name: restart grafana
+  ansible.builtin.service:
+    name: grafana-server
+    state: restarted

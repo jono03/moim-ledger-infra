@@ -1,0 +1,22 @@
+#cloud-config
+# 역할: ${role}
+hostname: ${hostname}
+timezone: Asia/Seoul
+# Solid Cloud 네트워크의 실제 MTU는 1450이다(11/21 측정). 1500으로 두면 큰 패킷이 버려진다. 부팅 때마다 맞춘다.
+bootcmd:
+  - for i in $(ls /sys/class/net | grep -v '^lo$'); do ip link set dev "$i" mtu 1450; done
+ssh_pwauth: false
+disable_root: true
+users:
+  - default
+  - name: ubuntu
+    lock_passwd: true
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+write_files:
+  - path: /etc/moim-role
+    permissions: '0644'
+    content: |
+      ${role}

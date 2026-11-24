@@ -1,0 +1,40 @@
+# 부하 발생기. 외부 VPC에서 LB 공인 주소로 요청한다(사용자와 같은 경로)
+- name: k6 저장소 키
+  ansible.builtin.get_url:
+    url: https://dl.k6.io/key.gpg
+    dest: /usr/share/keyrings/k6-archive-keyring.asc
+    mode: "0644"
+
+- name: k6 저장소
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.asc] https://dl.k6.io/deb stable main"
+    filename: k6
+    state: present
+
+- name: k6 설치
+  ansible.builtin.apt:
+    name: k6
+    state: present
+    update_cache: true
+
+- name: 시험 폴더
+  ansible.builtin.file:
+    path: /opt/loadtest
+    state: directory
+    owner: ubuntu
+    mode: "0750"
+
+- name: 시나리오 복사
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../tests/load/"
+    dest: /opt/loadtest/
+    owner: ubuntu
+    mode: "0644"
+
+- name: 시험 대상과 총무 계정 (가짜 시드 계정, 이 VM에서만 읽음)
+  ansible.builtin.copy:
+    dest: /opt/loadtest/target.json
+    owner: ubuntu
+    mode: "0600"
+    content: "{{ {'base': 'https://' ~ lb_ip, 'loginId': 'chongmu', 'password': seed_password} | to_json }}"
+  no_log: true

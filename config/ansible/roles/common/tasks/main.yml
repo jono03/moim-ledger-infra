@@ -1,0 +1,59 @@
+- name: cloud-init이 끝날 때까지 기다림
+  ansible.builtin.command: cloud-init status --wait
+  changed_when: false
+  register: ci
+  # 2 = 끝났지만 복구된 오류가 있음(예: 메타데이터 첫 요청 실패 후 재시도 성공, degraded done). 1만 실패로 본다
+  failed_when: ci.rc not in [0, 2]
+
+- name: MTU 1450 확인 (cloud-init이 맞춰 둠. 안 돼 있으면 여기서 맞춤)
+  ansible.builtin.shell: |
+    changed=0
+    for i in $(ls /sys/class/net | grep -v '^lo$'); do
+      [ "$(cat /sys/class/net/$i/mtu)" = 1450 ] || { ip link set dev "$i" mtu 1450; changed=1; }
+    done
+    echo $changed
+  register: mtu
+  changed_when: mtu.stdout == "1"
+
+# 위 작업과 cloud-init의 runcmd는 첫 부팅·실행 때만 맞추므로 재부팅하면 1500으로 돌아간다(infra-findings 36)
+- name: MTU 1450 영구 설정 (netplan, 50-cloud-init.yaml과 같은 인터페이스 이름으로 합쳐짐)
+  ansible.builtin.copy:
+    dest: /etc/netplan/60-mtu.yaml
+    owner: root
+    group: root
+    mode: "0600"
+    content: |
+      network:
+        version: 2
+        ethernets:
+          {{ ansible_facts.default_ipv4.interface }}:
+            mtu: 1450
+  register: mtu_persist
+
+- name: netplan 설정 검사 (적용은 하지 않음. 다음 부팅부터 반영)
+  ansible.builtin.command: netplan generate
+  when: mtu_persist.changed
+  changed_when: false
+
+- name: 기본 패키지
+  ansible.builtin.apt:
+    name: [chrony, prometheus-node-exporter, acl, python3-venv]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: 시간 동기화와 지표 수집기 켜기
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [chrony, prometheus-node-exporter]
+
+- name: SSH 비밀번호 로그인 끄기
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-moim.conf
+    content: |
+      PasswordAuthentication no
+      PermitRootLogin no
+    mode: "0644"
+  notify: restart ssh

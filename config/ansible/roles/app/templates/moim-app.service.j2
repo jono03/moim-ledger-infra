@@ -1,0 +1,20 @@
+[Unit]
+Description=모임장부 API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=moim
+Group=moim
+WorkingDirectory={{ app_dir }}/backend
+EnvironmentFile=/etc/moim/app.env
+ExecStart={{ app_dir }}/venv/bin/uvicorn moim.main:app --host 0.0.0.0 --port {{ app_port }} --proxy-headers --forwarded-allow-ips '*' --workers {{ app_workers }}
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

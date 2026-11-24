@@ -1,0 +1,22 @@
+20:30:49 부하 시작 (8m, 읽기 10/s, 쓰기 2/s). 60초 뒤 db1 강제 종료 예약
+20:31:51 db1 강제 종료 확인 (manual, db1 시각 20:31:50)
+20:33:15 알림 수신: DB접속불가 백업지연 서버응답없음
+20:33:15 런북 실행 시작 (s1-manual-promote.yml)
+20:33:25 런북 끝 (exit 0)
+20:33:25 부하가 끝나기를 기다림
+20:38:58 부하 끝
+-- 서버 기록
+알림 firing 처음 보임 DB접속불가 x.x.x.x:9187 20:33:20
+알림 firing 처음 보임 백업지연  20:31:50
+알림 firing 처음 보임 서버응답없음 x.x.x.x:8008 20:31:50
+알림 firing 처음 보임 서버응답없음 x.x.x.x:8008 20:31:50
+알림 firing 처음 보임 오류응답증가  20:37:35
+2026-11-22 20:33:17.670 KST [8532] LOG:  selected new timeline ID: 2
+2026-11-22 20:33:17.899 KST [8532] LOG:  archive recovery complete
+2026-11-22 20:33:17.918 KST [8529] LOG:  database system is ready to accept connections
+moim-app1 | CHANGED | rc=0 >>
+Nov 22 20:33:25 moim-app1 systemd[1]: Started moim-app.service - 모임장부 API.
+Nov 22 20:33:26 moim-app1 uvicorn[6206]: INFO:     Started server process [6206]
+moim-app2 | CHANGED | rc=0 >>
+Nov 22 20:33:25 moim-app2 systemd[1]: Started moim-app.service - 모임장부 API.
+Nov 22 20:33:25 moim-app2 uvicorn[5827]: INFO:     Started server process [5827]

@@ -1,0 +1,29 @@
+- name: Sentinel 설치
+  ansible.builtin.apt:
+    name: [redis-sentinel]
+    state: present
+
+# Sentinel은 전환할 때마다 자기 설정 파일을 고쳐 쓴다(지금 주 서버, 다른 Sentinel 목록).
+# 그래서 아직 우리 설정이 아닐 때(패키지 기본 파일)만 쓰고, 그 뒤로는 건드리지 않는다
+- name: Sentinel이 이미 구성됐는지
+  ansible.builtin.command: grep -q "^sentinel monitor {{ redis_sentinel_master }} " /etc/redis/sentinel.conf
+  register: sentinel_conf
+  changed_when: false
+  failed_when: false
+
+- name: Sentinel 설정 (처음 한 번만)
+  ansible.builtin.template:
+    src: sentinel.conf.j2
+    dest: /etc/redis/sentinel.conf
+    owner: redis
+    group: redis
+    mode: "0640"
+  no_log: true
+  when: sentinel_conf.rc != 0
+  notify: restart sentinel
+
+- name: Sentinel 켜기
+  ansible.builtin.service:
+    name: redis-sentinel
+    state: started
+    enabled: true

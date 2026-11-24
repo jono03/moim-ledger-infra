@@ -1,0 +1,23 @@
+21:03:58 부하 시작 (8m, 읽기 10/s, 쓰기 2/s). 60초 뒤 db1 강제 종료 예약
+21:04:58 db1 강제 종료 확인 (partition, db1 시각 21:04:58)
+21:04:58 부하가 끝나기를 기다림
+21:12:02 부하 끝
+-- 서버 기록
+알림 firing 처음 보임 DB동기대기없음  21:06:43
+알림 firing 처음 보임 DB자동전환발생 x.x.x.x:8008 21:08:13
+알림 firing 처음 보임 DB자동전환발생 x.x.x.x:8008 21:05:43
+알림 firing 처음 보임 서버응답없음 x.x.x.x:8008 21:06:28
+알림 firing 처음 보임 서버응답없음 x.x.x.x:9100 21:06:28
+알림 firing 처음 보임 서버응답없음 x.x.x.x:9187 21:06:28
+Nov 22 21:05:00 moim-db1 patroni[8274]: 2026-11-22 21:05:00.865 KST [8274] LOG:  skipping analyze of "expenses" --- lock not available
+Nov 22 21:05:10 moim-db1 patroni[7470]: 2026-11-22 21:05:10,752 ERROR: Error communicating with DCS
+Nov 22 21:05:10 moim-db1 patroni[7470]: 2026-11-22 21:05:10,754 INFO: demoting self because DCS is not accessible and I was a leader
+Nov 22 21:05:15 moim-db1 patroni[7470]: 2026-11-22 21:05:15,770 INFO: Selected new etcd server http://x.x.x.x:2379
+Nov 22 21:05:25 moim-db1 patroni[7470]: 2026-11-22 21:05:25,797 ERROR: Error communicating with DCS
+Nov 22 21:05:26 moim-db1 patroni[7470]: 2026-11-22 21:05:26,187 WARNING: AsyncExecutor is busy, demoting from the main thread
+Nov 22 21:05:23 moim-db2 patroni[7521]: 2026-11-22 21:05:23,296 INFO: promoted self to leader by acquiring session lock
+moim-app2 | CHANGED | rc=0 >>
+
+moim-app1 | CHANGED | rc=0 >>
+
+분리 중 db1에만 있고 db2에는 없는 쓰기:        1건 (0이면 장부 안 갈라짐). 풀기 직전 db1 읽기전용 여부: t

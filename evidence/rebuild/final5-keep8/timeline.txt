@@ -1,0 +1,43 @@
+12:51:44 [+0s] 2. apply (VM 동시 생성 3개, 구축 동안만 앱 구역 외부 통신 열기)
+12:51:46 [+2s]    Plan: 10 to add, 2 to change, 0 to destroy.
+12:52:37 [+53s]    (51초, exit 0)
+   VM: mon 22s 
+12:52:37 [+53s] 3. 인벤토리, 예전 호스트 키·SSH 연결 정리
+12:52:37 [+53s]    VM 13대
+12:52:37 [+53s] 4. SSH 대기 (최대 10분. 3분 넘게 안 열리는 VM은 한 번 재부팅)
+12:55:52 [+248s]    3분 넘게 안 열림: moim-app1 moim-app2 moim-backup moim-bank moim-bastion moim-db1 moim-db2 moim-loadgen moim-mon moim-nginx1 moim-nginx2 moim-redis1 moim-redis2  → 재부팅
+12:55:53 moim-app1 재부팅 요청
+12:55:53 moim-app2 재부팅 요청
+12:55:53 moim-backup 재부팅 요청
+12:55:53 moim-bank 재부팅 요청
+12:55:53 moim-bastion 재부팅 요청
+12:55:53 moim-db1 재부팅 요청
+12:55:53 moim-db2 재부팅 요청
+12:55:53 moim-loadgen 재부팅 요청
+12:55:54 moim-mon 재부팅 요청
+12:55:54 moim-nginx1 재부팅 요청
+12:55:54 moim-nginx2 재부팅 요청
+12:55:54 moim-redis1 재부팅 요청
+12:55:54 moim-redis2 재부팅 요청
+12:56:32 [+288s]    13/13대 접속됨 (재부팅: moim-app1 moim-app2 moim-backup moim-bank moim-bastion moim-db1 moim-db2 moim-loadgen moim-mon moim-nginx1 moim-nginx2 moim-redis1 moim-redis2 )
+12:56:32 [+288s] 5. Ansible site.yml
+13:07:34 [+950s]    (662초, exit 0)
+13:07:34 [+950s] 6. 앱 구역 외부 통신 닫기 (기본값)
+13:07:36 [+952s]    Plan: 0 to add, 1 to change, 0 to destroy.
+13:07:47 [+963s]    (11초, exit 0)
+13:07:47 [+963s] 7. 점검
+13:07:59 [+975s]    기반 점검: 전부 통과
+13:08:13 [+989s]    API 점검: PASS 36 FAIL 0
+   Prometheus 대상 21 {'up': 21}
+   moim-db1 | CHANGED | rc=0 >>
+   | moim-db1 | x.x.x.x | Leader       | running   |  2 |           |
+   | moim-db2 | x.x.x.x | Sync Standby | streaming |  2 |         0 |
+   Sentinel ip=redis1 num-slaves=1 num-other-sentinels=2 
+   Sentinel ip=redis1 num-slaves=1 num-other-sentinels=2 
+   Sentinel ip=redis1 num-slaves=1 num-other-sentinels=2 
+   Sentinel 대기 서버 ip=redis2 flags=slave 
+   Sentinel 대기 서버 ip=redis2 flags=slave 
+   Sentinel 대기 서버 ip=redis2 flags=slave 
+   moim-redis1 비밀번호 없이 PING: NOAUTH Authentication required.
+   moim-redis2 비밀번호 없이 PING: NOAUTH Authentication required.
+13:08:18 [+994s] 끝 (전체 994초)

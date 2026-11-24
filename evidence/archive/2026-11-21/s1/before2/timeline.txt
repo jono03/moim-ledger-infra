@@ -1,0 +1,19 @@
+19:01:45 부하 시작 (8m, 읽기 10/s, 쓰기 2/s). 60초 뒤 db1 PostgreSQL 강제 종료 예약
+19:03:07 db1 PostgreSQL 강제 종료 확인 (db1 시각 19:02:50)
+19:04:15 알림 수신: DB접속불가
+19:04:15 런북 실행 시작 (s1-manual-promote.yml)
+19:05:31 런북 끝 (exit 0)
+19:05:31 부하가 끝나기를 기다림
+19:09:55 부하 끝
+-- 서버 기록
+알림 firing 처음 보임 DB접속불가 x.x.x.x:9187 19:04:20
+알림 firing 처음 보임 오류응답증가  19:08:20
+2026-11-21 19:04:19.665 KST [10411] LOG:  selected new timeline ID: 2
+2026-11-21 19:04:19.878 KST [10411] LOG:  archive recovery complete
+2026-11-21 19:04:19.894 KST [10408] LOG:  database system is ready to accept connections
+moim-app1 | CHANGED | rc=0 >>
+Nov 21 19:05:30 moim-app1 systemd[1]: Started moim-app.service - 모임장부 API.
+Nov 21 19:05:31 moim-app1 uvicorn[9052]: INFO:     Started server process [9052]
+moim-app2 | CHANGED | rc=0 >>
+Nov 21 19:05:30 moim-app2 systemd[1]: Started moim-app.service - 모임장부 API.
+Nov 21 19:05:30 moim-app2 uvicorn[7743]: INFO:     Started server process [7743]

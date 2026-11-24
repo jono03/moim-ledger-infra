@@ -1,0 +1,24 @@
+00:33:58 부하 시작 (8m, 읽기 10/s, 쓰기 2/s). 60초 뒤 db1 강제 종료 예약
+00:35:06 db1 강제 종료 확인 (partition, db1 시각 00:35:05)
+00:35:06 부하가 끝나기를 기다림
+00:42:00 부하 끝
+-- 서버 기록
+알림 firing 처음 보임 DB동기대기없음  00:37:05
+알림 firing 처음 보임 DB복제끊김 x.x.x.x:9187 00:40:05
+알림 firing 처음 보임 DB자동전환발생 x.x.x.x:8008 00:39:05
+알림 firing 처음 보임 DB자동전환발생 x.x.x.x:8008 00:36:05
+알림 firing 처음 보임 서버응답없음 x.x.x.x:8008 00:36:35
+알림 firing 처음 보임 서버응답없음 x.x.x.x:9100 00:36:35
+알림 firing 처음 보임 서버응답없음 x.x.x.x:9187 00:36:35
+Nov 22 00:35:22 moim-db1 patroni[7359]: 2026-11-22 00:35:22,158 ERROR: Error communicating with DCS
+Nov 22 00:35:22 moim-db1 patroni[7359]: 2026-11-22 00:35:22,161 INFO: demoting self because DCS is not accessible and I was a leader
+Nov 22 00:35:27 moim-db1 patroni[7359]: 2026-11-22 00:35:27,178 INFO: Selected new etcd server http://x.x.x.x:2379
+Nov 22 00:35:40 moim-db1 patroni[7359]: 2026-11-22 00:35:40,529 ERROR: Error communicating with DCS
+Nov 22 00:35:41 moim-db1 patroni[7359]: 2026-11-22 00:35:41,072 WARNING: AsyncExecutor is busy, demoting from the main thread
+Nov 22 00:36:05 moim-db1 patroni[9774]: 2026-11-22 00:36:05.433 KST [9774] WARNING:  specified neither primary_conninfo nor restore_command
+Nov 22 00:35:39 moim-db2 patroni[7397]: 2026-11-22 00:35:39,938 INFO: promoted self to leader by acquiring session lock
+moim-app1 | CHANGED | rc=0 >>
+
+moim-app2 | CHANGED | rc=0 >>
+
+분리 중 db1에만 있고 db2에는 없는 쓰기:        1건 (0이면 장부 안 갈라짐). 풀기 직전 db1 읽기전용 여부: t

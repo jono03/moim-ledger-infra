@@ -1,0 +1,11 @@
+22:53:38 [+0s] 1. destroy
+22:53:40 [+2s]    Plan: 0 to add, 0 to change, 44 to destroy.
+22:55:12 [+94s]    (92초, exit 0)
+22:55:12 [+94s] 2. apply (VM 동시 생성 3개, 구축 동안만 앱 구역 외부 통신 열기)
+22:55:14 [+96s]    Plan: 44 to add, 0 to change, 0 to destroy.
+22:59:46 [+368s]    (272초, exit 0)
+   VM: app1 37s nginx2 21s bastion 37s redis2 11s loadgen 15s bank 21s nginx1 10s backup 16s redis1 29s mon 21s db1 46s db2 21s app2 16s 
+22:59:46 [+368s] 3. 인벤토리, 예전 호스트 키·SSH 연결 정리
+22:59:46 [+368s]    VM 13대
+22:59:46 [+368s] 4. SSH 대기 (최대 10분. 3분 넘게 안 열리는 VM은 한 번 재부팅)
+23:09:48 [+970s]    0/13대만 접속됨

@@ -1,0 +1,119 @@
+- name: 데이터 디스크를 PostgreSQL 자리에 붙임
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: datadisk
+  vars:
+    mount_point: /var/lib/postgresql
+
+# Patroni가 이미 PostgreSQL을 관리 중이면 서비스 켜기·재시작·처음 복제는 건너뛴다(roles/patroni)
+- name: Patroni 관리 중인지 확인
+  ansible.builtin.command: systemctl is-active patroni
+  register: patroni_check
+  changed_when: false
+  failed_when: false
+
+- name: Patroni 관리 여부 기록
+  ansible.builtin.set_fact:
+    patroni_active: "{{ patroni_check.stdout == 'active' }}"
+
+- name: PostgreSQL 설치
+  ansible.builtin.apt:
+    name: [postgresql, postgresql-contrib, prometheus-postgres-exporter]
+    state: present
+
+- name: 설정 (복제, 동기 커밋, 접속 주소)
+  ansible.builtin.template:
+    src: moim.conf.j2
+    dest: /etc/postgresql/16/main/conf.d/moim.conf
+    mode: "0644"
+  notify: restart postgresql
+
+- name: 접속 허용 (앱 구역은 DB 사용자, 데이터 구역은 복제만)
+  ansible.builtin.blockinfile:
+    path: /etc/postgresql/16/main/pg_hba.conf
+    marker: "# {mark} moim"
+    block: |
+      host {{ db_name }} {{ db_user }} {{ app_cidr }} scram-sha-256
+      host replication replicator {{ data_cidr }} scram-sha-256
+      # Patroni: 예전 주 서버가 다시 붙을 때 새 주 서버에 슈퍼유저로 붙어 타임라인을 비교한다. 데이터 구역 안에서만
+      host all postgres {{ data_cidr }} scram-sha-256
+  notify: restart postgresql
+
+# 지표 수집기는 비밀번호 없이 로컬 소켓으로만 붙는다. OS 사용자 prometheus만 postgres_exporter로 인정한다
+# pg_hba는 위에서부터 처음 맞는 줄을 쓰므로 기본 줄보다 앞에 둔다
+- name: 지표 수집기 사용자 매핑
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/16/main/pg_ident.conf
+    line: "exporter prometheus postgres_exporter"
+  notify: restart postgresql
+
+- name: 지표 수집기 접속 허용 (소켓, peer)
+  ansible.builtin.blockinfile:
+    path: /etc/postgresql/16/main/pg_hba.conf
+    marker: "# {mark} moim exporter"
+    insertbefore: BOF
+    block: |
+      local postgres postgres_exporter peer map=exporter
+  notify: restart postgresql
+
+- name: PostgreSQL 켜기
+  when: not patroni_active
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: 주 서버 준비
+  when: inventory_hostname == groups['db'][0] and not patroni_active
+  block:
+    - name: 설정 반영
+      ansible.builtin.meta: flush_handlers
+
+    - name: 사용자와 DB 만들기
+      become_user: postgres
+      # 동기 복제가 켜진 뒤 대기 서버가 아직 없으면 쓰기가 끝나지 않는다. 설정 작업만 로컬 커밋으로 한다
+      environment:
+        PGOPTIONS: "-c synchronous_commit=local"
+      ansible.builtin.shell: |
+        set -e
+        psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='{{ db_user }}'" | grep -q 1 || psql -c "CREATE ROLE {{ db_user }} LOGIN"
+        psql -c "ALTER ROLE {{ db_user }} PASSWORD '{{ db_password }}'"
+        psql -tAc "SELECT 1 FROM pg_database WHERE datname='{{ db_name }}'" | grep -q 1 || psql -c "CREATE DATABASE {{ db_name }} OWNER {{ db_user }}"
+        psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='replicator'" | grep -q 1 || psql -c "CREATE ROLE replicator REPLICATION LOGIN"
+        psql -c "ALTER ROLE replicator PASSWORD '{{ db_replication_password }}'"
+        psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='postgres_exporter'" | grep -q 1 || psql -c "CREATE ROLE postgres_exporter LOGIN IN ROLE pg_monitor"
+      no_log: true
+      changed_when: false
+
+- name: 대기 서버를 주 서버 복제본으로 만들기 (처음 한 번)
+  when: inventory_hostname != groups['db'][0] and not patroni_active
+  block:
+    - name: 이미 대기 서버인지 확인
+      ansible.builtin.stat:
+        path: /var/lib/postgresql/16/main/standby.signal
+      register: standby
+
+    - name: 주 서버에서 통째로 복사
+      when: not standby.stat.exists
+      ansible.builtin.shell: |
+        set -e
+        systemctl stop postgresql
+        rm -rf /var/lib/postgresql/16/main
+        sudo -u postgres env PGPASSWORD='{{ db_replication_password }}' \
+          pg_basebackup -h {{ db_primary }} -U replicator -D /var/lib/postgresql/16/main -R -X stream -C -S {{ inventory_hostname | replace('-', '_') }}
+        systemctl start postgresql
+      no_log: true
+
+- name: PostgreSQL 지표 수집기 설정
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus-postgres-exporter
+    mode: "0644"
+    content: |
+      DATA_SOURCE_NAME="postgresql:///postgres?host=/var/run/postgresql&user=postgres_exporter&sslmode=disable"
+  notify: restart postgres exporter
+
+- name: PostgreSQL 지표 수집기 켜기
+  ansible.builtin.service:
+    name: prometheus-postgres-exporter
+    state: started
+    enabled: true

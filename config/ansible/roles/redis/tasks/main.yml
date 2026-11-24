@@ -1,0 +1,75 @@
+- name: Redis 설치
+  ansible.builtin.apt:
+    name: [redis-server, prometheus-redis-exporter]
+    state: present
+
+- name: Redis 설정 (첫 번째가 주, 두 번째는 주를 복제)
+  ansible.builtin.template:
+    src: redis.conf.j2
+    dest: /etc/redis/moim.conf
+    owner: redis
+    mode: "0640"
+  notify: restart redis
+
+- name: 기본 설정 파일이 moim.conf를 읽게 함
+  ansible.builtin.lineinfile:
+    path: /etc/redis/redis.conf
+    line: include /etc/redis/moim.conf
+  notify: restart redis
+
+- name: Redis 켜기
+  ansible.builtin.service:
+    name: redis-server
+    state: started
+    enabled: true
+
+# moim.conf(비밀번호 포함)를 먼저 반영한다. 반영 전에 아래 CONFIG REWRITE가 돌면 비밀번호 없는 실행 상태가
+# 기본 설정 파일에 "user default on nopass"로 기록되어 moim.conf의 requirepass를 덮어쓴다(infra-findings 39)
+- name: 비밀번호가 든 설정으로 먼저 재시작
+  ansible.builtin.meta: flush_handlers
+
+- name: 비밀번호 없이 접속되지 않는지 확인
+  ansible.builtin.command: redis-cli PING
+  register: noauth_ping
+  changed_when: false
+  failed_when: "'PONG' in noauth_ping.stdout"
+
+# Sentinel이 관리를 맡은 뒤에는 누가 주 서버인지 Sentinel이 정한다. 설정 파일에 replicaof를 고정하면
+# 전환 뒤 Ansible을 다시 돌릴 때 되돌려 버리므로, 처음 구축할 때만 실행 중에 복제를 걸고 설정 파일에 남긴다
+- name: Sentinel이 이미 관리 중인지
+  ansible.builtin.command: systemctl is-active redis-sentinel
+  register: sentinel_check
+  changed_when: false
+  failed_when: false
+  when: redis_sentinel_enabled | default(false)
+
+- name: 처음 구축 때만 두 번째 Redis를 첫 번째의 대기 서버로
+  ansible.builtin.shell: |
+    redis-cli --no-auth-warning -a "$REDISCLI_PW" REPLICAOF {{ redis_primary }} 6379
+    redis-cli --no-auth-warning -a "$REDISCLI_PW" CONFIG REWRITE
+  environment:
+    REDISCLI_PW: "{{ redis_password }}"
+  no_log: true
+  changed_when: true
+  when:
+    - redis_sentinel_enabled | default(false)
+    - inventory_hostname != groups['redis'][0]
+    - sentinel_check.stdout != 'active'
+
+- name: Redis 지표 수집기 설정
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus-redis-exporter
+    owner: root
+    group: prometheus
+    mode: "0640"
+    content: |
+      ARGS="--redis.addr=redis://127.0.0.1:6379 --web.listen-address=0.0.0.0:9121"
+      REDIS_PASSWORD={{ redis_password }}
+  no_log: true
+  notify: restart redis exporter
+
+- name: Redis 지표 수집기 켜기
+  ansible.builtin.service:
+    name: prometheus-redis-exporter
+    state: started
+    enabled: true

@@ -1,0 +1,23 @@
+18:11:59 [+0s] 1. destroy
+18:12:02 [+3s]    Plan: 0 to add, 0 to change, 44 to destroy.
+18:13:48 [+109s]    (106초, exit 0)
+18:13:48 [+109s] 2. apply (VM 동시 생성 3개, 구축 동안만 앱 구역 외부 통신 열기)
+18:13:49 [+110s]    Plan: 44 to add, 0 to change, 0 to destroy.
+18:18:26 [+387s]    (277초, exit 0)
+   VM: backup 15s bank 15s mon 36s bastion 22s nginx2 16s app1 1m18s redis1 28s db1 45s db2 22s nginx1 29s app2 16s redis2 15s loadgen 10s 
+18:18:26 [+387s] 3. 인벤토리, 예전 호스트 키·SSH 연결 정리
+18:18:26 [+387s]    VM 13대
+18:18:26 [+387s] 4. SSH 대기 (최대 10분. 3분 넘게 안 열리는 VM은 한 번 재부팅)
+18:18:39 [+400s]    13/13대 접속됨
+18:18:39 [+400s] 5. Ansible site.yml
+18:30:19 [+1100s]    (700초, exit 0)
+18:30:19 [+1100s] 6. 앱 구역 외부 통신 닫기 (기본값)
+18:30:20 [+1101s]    Plan: 0 to add, 1 to change, 0 to destroy.
+18:30:34 [+1115s]    (14초, exit 0)
+18:30:34 [+1115s] 7. 점검
+18:30:46 [+1127s]    기반 점검: 전부 통과
+18:31:01 [+1142s]    API 점검: PASS 36 FAIL 0
+   moim-db1 | CHANGED | rc=0 >>
+   | moim-db1 | x.x.x.x | Leader       | running   |  2 |           |
+   | moim-db2 | x.x.x.x | Sync Standby | streaming |  2 |         0 |
+18:32:18 [+1219s] 끝 (전체 1219초)

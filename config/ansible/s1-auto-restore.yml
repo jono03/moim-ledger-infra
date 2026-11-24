@@ -1,0 +1,34 @@
+# S1 개선 후 측정 뒤: 죽인 db1의 Patroni를 다시 켜 대기 서버로 붙이고, 주 서버를 db1로 돌려놓는다
+- name: db1 Patroni 다시 켜기
+  hosts: "{{ groups['db'][0] }}"
+  become: true
+  tasks:
+    - name: 시작 금지 풀고 시작
+      ansible.builtin.shell: systemctl unmask --runtime patroni; systemctl start patroni
+      changed_when: true
+    - name: 대기 서버로 붙을 때까지 (타임라인이 갈라졌으면 지우고 새로 복사함)
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8008/patroni
+      register: me
+      retries: 36
+      delay: 5
+      until: me.status == 200 and me.json.state == 'running' and (me.json.replication_state | default('')) == 'streaming'
+    - name: 주 서버를 db1로 되돌림 (switchover, 계획된 전환)
+      become_user: postgres
+      ansible.builtin.command: >
+        patronictl -c /etc/patroni/config.yml switchover {{ patroni_scope }}
+        --leader {{ groups['db'][1] }} --candidate {{ groups['db'][0] }} --force
+      register: so
+      changed_when: true
+      # 막 붙은 직후에는 후보 조건(동기 대기)이 안 돼 "성공"이라 하고 넘어가지 않을 때가 있다. 실제로 바뀔 때까지 다시 한다
+      retries: 6
+      delay: 10
+      until: "'Successfully switched over' in so.stdout or 'is already the leader' in (so.stdout ~ so.stderr)"
+    - name: 확인
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8008/primary
+        status_code: 200
+      retries: 6
+      delay: 5
+      register: prim
+      until: prim.status == 200

@@ -1,0 +1,12 @@
+23:24:18 [+0s] 2. apply (VM 동시 생성 3개, 구축 동안만 앱 구역 외부 통신 열기)
+23:24:19 [+1s]    No changes. Your infrastructure matches the configuration.
+23:24:19 [+1s]    (0초, exit 0)
+
+23:24:19 [+1s] 3. 인벤토리, 예전 호스트 키·SSH 연결 정리
+23:24:20 [+2s]    VM 13대
+23:24:20 [+2s] 4. SSH 대기 (최대 10분. 3분 넘게 안 열리는 VM은 한 번 재부팅)
+23:24:25 [+7s]    13/13대 접속됨
+23:24:25 [+7s] 5. Ansible site.yml
+23:32:37 [+499s]    (492초, exit 4)
+23:32:37 [+499s]    실패 대상: [moim-app1]: [moim-app2]: [moim-backup]: [moim-bank]: [moim-bastion]: [moim-db1]: [moim-db2]: [moim-loadgen]: [moim-mon]: [moim-nginx1]: [moim-nginx2]: [moim-redis1]: [moim-redis2]:  → 한 번 더 (멱등)
+23:36:27 사용자 요청으로 중단 (Ansible 2회차 중)

@@ -1,0 +1,21 @@
+11:16:41 [+0s] 2. apply (VM 동시 생성 3개, 구축 동안만 앱 구역 외부 통신 열기)
+11:16:42 [+1s]    No changes. Your infrastructure matches the configuration.
+11:16:43 [+2s]    (0초, exit 0)
+
+11:16:43 [+2s] 3. 인벤토리, 예전 호스트 키·SSH 연결 정리
+11:16:43 [+2s]    VM 13대
+11:16:43 [+2s] 4. SSH 대기 (최대 10분. 3분 넘게 안 열리는 VM은 한 번 재부팅)
+11:16:46 [+5s]    13/13대 접속됨
+11:16:46 [+5s] 5. Ansible site.yml
+11:25:53 [+552s]    (547초, exit 0)
+11:25:53 [+552s] 6. 앱 구역 외부 통신 닫기 (기본값)
+11:25:54 [+553s]    Plan: 0 to add, 1 to change, 0 to destroy.
+11:26:08 [+567s]    (14초, exit 0)
+11:26:08 [+567s] 7. 점검
+11:26:21 [+580s]    기반 점검: 전부 통과
+11:26:35 [+594s]    API 점검: PASS 36 FAIL 0
+   Prometheus 대상 21 {'up': 21}
+   moim-db1 | CHANGED | rc=0 >>
+   | moim-db1 | x.x.x.x | Leader       | running   |  2 |           |
+   | moim-db2 | x.x.x.x | Sync Standby | streaming |  2 |         0 |
+11:26:37 [+596s] 끝 (전체 596초)

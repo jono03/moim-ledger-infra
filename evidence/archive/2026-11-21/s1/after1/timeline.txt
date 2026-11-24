@@ -1,0 +1,13 @@
+19:52:57 부하 시작 (8m, 읽기 10/s, 쓰기 2/s). 60초 뒤 db1 강제 종료 예약
+19:54:07 db1 강제 종료 확인 (auto, db1 시각 19:54:05)
+19:54:07 부하가 끝나기를 기다림
+(부하 끝 시각은 스크립트 오류로 잘못 찍힘. k6는 20:01까지 돎)
+-- 서버 기록
+알림 firing 처음 보임 DB자동전환발생 x.x.x.x:8008 19:54:50
+알림 firing 처음 보임 DB접속불가 x.x.x.x:9187 19:55:35
+알림 firing 처음 보임 서버응답없음 x.x.x.x:8008 19:55:35
+-- 서버 기록 (측정 뒤 수집)
+Nov 21 19:54:26 moim-db2 patroni[13213]: 2026-11-21 19:54:26,808 INFO: promoted self to leader by acquiring session lock
+2026-11-21 19:04:19.894 KST [10408] LOG:  database system is ready to accept connections
+2026-11-21 19:12:43.410 KST [11370] LOG:  database system is ready to accept read-only connections
+2026-11-21 19:44:55.406 KST [12122] LOG:  database system is ready to accept read-only connections

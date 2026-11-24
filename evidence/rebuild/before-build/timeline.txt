@@ -1,0 +1,3 @@
+19:53:36 [+0s] 1. destroy
+19:53:38 [+2s]    Plan: 0 to add, 0 to change, 44 to destroy.
+19:55:13 [+97s]    (95초, exit 1)

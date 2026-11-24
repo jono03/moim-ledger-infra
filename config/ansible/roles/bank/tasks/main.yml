@@ -1,0 +1,80 @@
+- name: 서비스 계정
+  ansible.builtin.user:
+    name: bank
+    system: true
+    shell: /usr/sbin/nologin
+    home: /opt/bank
+
+- name: 코드 복사
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../app/bank/"
+    dest: /opt/bank/app/
+    owner: bank
+    mode: preserve
+  notify: restart bank
+
+- name: 모임장부 주소를 화면 설정에 넣음
+  ansible.builtin.copy:
+    dest: /opt/bank/app/static/js/config.js
+    owner: bank
+    mode: "0644"
+    content: |
+      window.BANK_CONFIG = { appUrl: 'https://{{ lb_ip }}/login.html' };
+
+- name: 파이썬 패키지 설치
+  become_user: bank
+  ansible.builtin.pip:
+    requirements: /opt/bank/app/requirements.txt
+    virtualenv: /opt/bank/venv
+    virtualenv_command: python3 -m venv
+  notify: restart bank
+
+- name: 데이터 디렉터리
+  ansible.builtin.file:
+    path: /var/lib/moim-bank
+    state: directory
+    owner: bank
+    mode: "0750"
+
+- name: 환경 변수
+  ansible.builtin.copy:
+    dest: /etc/moim-bank.env
+    owner: root
+    group: bank
+    mode: "0640"
+    content: |
+      BANK_DB=/var/lib/moim-bank/bank.db
+      BANK_REGISTERED_SOURCES={{ service_nat_ip }}
+      BANK_INITIAL_KEY={{ bank_initial_key }}
+  no_log: true
+  notify: restart bank
+
+- name: systemd 서비스
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/moim-bank.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=가람은행 테스트 서버 (가짜 은행)
+      After=network-online.target
+
+      [Service]
+      User=bank
+      WorkingDirectory=/opt/bank/app
+      EnvironmentFile=/etc/moim-bank.env
+      ExecStart=/opt/bank/venv/bin/uvicorn bank:app --host 0.0.0.0 --port {{ bank_port }}
+      Restart=always
+      NoNewPrivileges=true
+      ProtectSystem=strict
+      ReadWritePaths=/var/lib/moim-bank
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: restart bank
+
+- name: 은행 켜기
+  ansible.builtin.systemd:
+    name: moim-bank
+    state: started
+    enabled: true
+    daemon_reload: true

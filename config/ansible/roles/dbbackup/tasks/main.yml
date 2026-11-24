@@ -1,0 +1,72 @@
+# DB 백업: 15분마다, 주 서버에서만, 암호화해서 보관 VPC로 한 방향
+- name: 백업 보낼 SSH 키 (DB 서버마다, 처음 한 번)
+  become_user: postgres
+  ansible.builtin.command: ssh-keygen -t ed25519 -N '' -C "backup@{{ inventory_hostname }}" -f /var/lib/postgresql/.ssh/backup_ed25519
+  args:
+    creates: /var/lib/postgresql/.ssh/backup_ed25519
+
+- name: 보관 서버 호스트 키 (보관 서버에서 직접 읽어 고정. 처음 보는 키를 믿지 않는다)
+  ansible.builtin.slurp:
+    src: /etc/ssh/ssh_host_ed25519_key.pub
+  delegate_to: "{{ groups['backup'][0] }}"
+  run_once: true
+  register: vault_hostkey
+
+- name: 보관 서버 호스트 키 고정
+  ansible.builtin.copy:
+    dest: /var/lib/postgresql/.ssh/known_hosts_backup
+    owner: postgres
+    mode: "0644"
+    content: "{{ vault_public_ip }} {{ (vault_hostkey.content | b64decode).split()[0:2] | join(' ') }}\n"
+
+- name: 암호화 비밀값
+  ansible.builtin.copy:
+    dest: /etc/moim-backup.pass
+    owner: postgres
+    mode: "0400"
+    content: "{{ backup_passphrase }}"
+  no_log: true
+
+- name: 지표 파일 자리 (node exporter textfile)
+  ansible.builtin.file:
+    path: /var/lib/prometheus/node-exporter
+    state: directory
+    mode: "0755"
+
+- name: 백업 스크립트
+  ansible.builtin.template:
+    src: moim-backup.sh.j2
+    dest: /usr/local/bin/moim-backup
+    mode: "0755"
+
+- name: systemd 서비스와 타이머
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ item.name }}"
+    mode: "0644"
+    content: "{{ item.content }}"
+  loop:
+    - name: moim-backup.service
+      content: |
+        [Unit]
+        Description=모임장부 DB 백업 (주 서버에서만)
+        [Service]
+        Type=oneshot
+        User=postgres
+        ExecStartPre=+/bin/sh -c 'touch /var/lib/prometheus/node-exporter/moim_backup.prom; chown postgres /var/lib/prometheus/node-exporter/moim_backup.prom'
+        ExecStart=/usr/local/bin/moim-backup
+    - name: moim-backup.timer
+      content: |
+        [Unit]
+        Description=모임장부 DB 백업 15분마다
+        [Timer]
+        OnCalendar=*:0/15
+        Persistent=true
+        [Install]
+        WantedBy=timers.target
+
+- name: 타이머 켜기
+  ansible.builtin.systemd:
+    name: moim-backup.timer
+    state: started
+    enabled: true
+    daemon_reload: true

@@ -1,0 +1,58 @@
+# 기존 PostgreSQL을 Patroni 관리로 넘긴다. 주 서버(db 그룹 첫째)부터 한 대씩(site.yml에서 serial: 1)
+- name: Patroni 설치
+  ansible.builtin.apt:
+    name: [patroni]
+    state: present
+
+- name: 설정 폴더
+  ansible.builtin.file:
+    path: /etc/patroni
+    state: directory
+    owner: postgres
+    mode: "0750"
+
+- name: 설정
+  ansible.builtin.template:
+    src: config.yml.j2
+    dest: /etc/patroni/config.yml
+    owner: postgres
+    mode: "0600"
+  no_log: true
+  notify: reload patroni
+
+- name: 이미 Patroni가 돌고 있는지
+  ansible.builtin.command: systemctl is-active patroni
+  register: patroni_state
+  changed_when: false
+  failed_when: false
+
+- name: 넘겨받기 (처음 한 번) — 기존 서비스 멈추고 부팅 때도 안 뜨게
+  when: patroni_state.stdout != 'active'
+  ansible.builtin.shell: |
+    systemctl stop postgresql@16-main postgresql
+    systemctl disable postgresql
+    systemctl mask postgresql@16-main
+  changed_when: true
+
+- name: Patroni 시작
+  ansible.builtin.systemd:
+    name: patroni
+    state: started
+    enabled: true
+
+- name: 이 서버가 클러스터에 들어올 때까지 기다림 (주 서버는 leader, 대기는 streaming)
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:8008/patroni"
+    return_content: true
+  register: me
+  retries: 24
+  delay: 5
+  until: me.status == 200 and (me.json.role in ['primary', 'master'] or (me.json.replication_state | default('')) == 'streaming' or me.json.state == 'running')
+
+- name: 슈퍼유저 비밀번호 (주 서버에서만, 복제로 대기 서버에도 반영)
+  ansible.builtin.shell: |
+    curl -sf -o /dev/null http://127.0.0.1:8008/primary || { echo skip; exit 0; }
+    sudo -u postgres psql -qc "ALTER ROLE postgres PASSWORD '{{ db_superuser_password }}'"
+  register: su_pw
+  changed_when: "'skip' not in su_pw.stdout"
+  no_log: true

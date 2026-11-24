@@ -1,0 +1,71 @@
+ansible_inventory = <<EOT
+# terraform output -raw ansible_inventory > ../../config/ansible/inventory.ini
+[bastion]
+moim-bastion ansible_host=10.0.1.xx
+
+[nginx]
+moim-nginx1 ansible_host=10.10.1.11
+moim-nginx2 ansible_host=10.10.1.12
+
+[monitoring]
+moim-mon ansible_host=10.10.1.20
+
+[app]
+moim-app1 ansible_host=10.10.2.11
+moim-app2 ansible_host=10.10.2.12
+
+[redis]
+moim-redis1 ansible_host=10.10.2.21
+moim-redis2 ansible_host=10.10.2.22
+
+[db]
+moim-db1 ansible_host=10.10.3.11
+
+[bank]
+moim-bank ansible_host=10.0.1.xx ansible_port=2201
+
+[loadgen]
+moim-loadgen ansible_host=10.0.1.xx ansible_port=2202
+
+[backup]
+moim-backup ansible_host=10.0.1.xx
+
+[service:children]
+nginx
+monitoring
+app
+redis
+db
+
+[service:vars]
+ansible_ssh_common_args='-o ProxyJump=ubuntu@10.0.1.xx -o StrictHostKeyChecking=accept-new'
+
+[all:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/moim_ed25519
+lb_ip=10.0.1.xx
+bank_public_ip=10.0.1.xx
+vault_public_ip=10.0.1.xx
+
+EOT
+private_ips = {
+  "app1" = "10.10.2.11"
+  "app2" = "10.10.2.12"
+  "backup" = "10.30.1.11"
+  "bank" = "10.20.1.11"
+  "bastion" = "10.10.1.10"
+  "db1" = "10.10.3.11"
+  "loadgen" = "10.20.1.12"
+  "mon" = "10.10.1.20"
+  "nginx1" = "10.10.1.11"
+  "nginx2" = "10.10.1.12"
+  "redis1" = "10.10.2.21"
+  "redis2" = "10.10.2.22"
+}
+public_ips = {
+  "bastion" = "10.0.1.xx"
+  "external" = "10.0.1.xx"
+  "service_lb" = "10.0.1.xx"
+  "service_nat" = "10.0.1.xx"
+  "vault" = "10.0.1.xx"
+}

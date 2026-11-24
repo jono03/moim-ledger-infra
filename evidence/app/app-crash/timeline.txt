@@ -1,0 +1,9 @@
+00:14:29 부하 시작 (5m, 읽기 10/s, 쓰기 2/s). 60초 뒤 app1 앱 강제 종료 예약
+00:15:33 app1 앱 강제 종료 확인 (app1 시각 00:15:28)
+00:19:39 부하 끝
+-- Nginx 기록 (app1로 보내다 실패해 다음 서버로 넘긴 것 / 서버를 빼 둔 것)
+moim-nginx1 connect실패·살아있는서버없음: 0 0awk: cmd. line:1: 00:15 awk: cmd. line:1:   ^ syntax error awk: cmd. line:1: 00:15 awk: cmd. line:1:   ^ syntax errornon-zero return code 
+moim-nginx2 connect실패·살아있는서버없음: 0 0awk: cmd. line:1: 00:15 awk: cmd. line:1:   ^ syntax error awk: cmd. line:1: 00:15 awk: cmd. line:1:   ^ syntax errornon-zero return code 
+-- 알림
+00:19:50 되돌리기: app1 앱 다시 켜기
+activeRemoved "/run/systemd/system/moim-app.service".

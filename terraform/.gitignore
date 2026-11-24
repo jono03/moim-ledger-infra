@@ -1,0 +1,8 @@
+# 키와 State는 저장소와 제출물에 넣지 않는다
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfplan
+tf.plan
+crash.log

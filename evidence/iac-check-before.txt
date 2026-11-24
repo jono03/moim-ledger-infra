@@ -1,0 +1,55 @@
+
+== fmt
+
+== validate
+Success! The configuration is valid.
+
+
+== tflint
+2 issue(s) found:
+
+Warning: terraform "required_version" attribute is required (terraform_required_version)
+
+  on ../../../../../../단국대/3-2/인프라 구조 및 설계/Project/terraform/infra/modules/vm/versions.tf line 1:
+   1: terraform {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.17.0/docs/rules/terraform_required_version.md
+
+Warning: Missing version constraint for provider "cloudstack" in `required_providers` (terraform_required_providers)
+
+  on ../../../../../../단국대/3-2/인프라 구조 및 설계/Project/terraform/infra/modules/vm/versions.tf line 3:
+   3:     cloudstack = {
+   4:       source = "cloudstack/cloudstack"
+   5:     }
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.17.0/docs/rules/terraform_required_providers.md
+
+!! 실패: ../../.tools/tflint --recursive
+
+== trivy
+
+Report Summary
+
+┌────────┬────────────────────────┬───────────────────┐
+│ Target │          Type          │ Misconfigurations │
+├────────┼────────────────────────┼───────────────────┤
+│ .      │ terraformplan-snapshot │         0         │
+└────────┴────────────────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+== checkov
+
+
+== 정책 단위 시험
+
+[32m5 tests, 5 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped[0m
+
+== gitleaks
+[90m1:10AM[0m [32mINF[0m [1mscanned ~2010934 bytes (2.01 MB) in 373ms[0m
+[90m1:10AM[0m [33mWRN[0m [1mleaks found: 22[0m
+!! 실패: bash -c cd ../.. && gitleaks dir . --no-banner --redact
+
+실패한 단계가 있다

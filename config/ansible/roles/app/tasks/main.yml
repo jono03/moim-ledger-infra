@@ -1,0 +1,79 @@
+- name: 서비스 계정
+  ansible.builtin.user:
+    name: moim
+    system: true
+    shell: /usr/sbin/nologin
+    home: "{{ app_dir }}"
+
+- name: 코드 복사
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../app/backend/"
+    dest: "{{ app_dir }}/backend/"
+    owner: moim
+    mode: preserve
+  notify: restart app
+
+- name: 파이썬 패키지 설치
+  become_user: moim
+  ansible.builtin.pip:
+    requirements: "{{ app_dir }}/backend/requirements.txt"
+    virtualenv: "{{ app_dir }}/venv"
+    virtualenv_command: python3 -m venv
+  notify: restart app
+
+- name: 설정 디렉터리
+  ansible.builtin.file:
+    path: /etc/moim
+    state: directory
+    owner: root
+    group: moim
+    mode: "0750"
+
+- name: 환경 변수 (비밀 값 포함, moim만 읽기)
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: /etc/moim/app.env
+    owner: root
+    group: moim
+    mode: "0640"
+  no_log: true
+  notify: restart app
+
+- name: systemd 서비스
+  ansible.builtin.template:
+    src: moim-app.service.j2
+    dest: /etc/systemd/system/moim-app.service
+    mode: "0644"
+  notify: restart app
+
+- name: 앱 켜기
+  ansible.builtin.systemd:
+    name: moim-app
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: 설정 반영
+  ansible.builtin.meta: flush_handlers
+
+- name: 상태 확인이 ok가 될 때까지 기다림
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ app_port }}/health"
+  register: health
+  until: health.status == 200
+  retries: 20
+  delay: 3
+
+- name: 가짜 데이터 넣기 (비어 있을 때만, 한 대에서만)
+  run_once: true
+  become_user: moim
+  ansible.builtin.shell: |
+    set -a; . /etc/moim/app.env; set +a
+    MOIM_SEED_PASSWORD='{{ seed_password }}' MOIM_BANK_INITIAL_KEY='{{ bank_initial_key }}' \
+      {{ app_dir }}/venv/bin/python -m moim.seed
+  args:
+    chdir: "{{ app_dir }}/backend"
+    executable: /bin/bash
+  register: seed
+  changed_when: "'넣었습니다' in seed.stdout"
+  no_log: true

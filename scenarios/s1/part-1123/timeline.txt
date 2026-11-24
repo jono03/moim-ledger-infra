@@ -1,0 +1,25 @@
+16:15:37 부하 시작 (8m, 읽기 10/s, 쓰기 2/s). 60초 뒤 db1 강제 종료 예약
+16:16:37 db1 강제 종료 확인 (partition, db1 시각 16:16:35)
+16:16:37 부하가 끝나기를 기다림
+16:23:48 부하 끝
+-- 서버 기록
+알림 firing 처음 보임 DB동기대기없음  16:18:20
+알림 firing 처음 보임 DB자동전환발생 x.x.x.x:8008 16:16:35
+알림 firing 처음 보임 DB자동전환발생 x.x.x.x:8008 16:16:35
+알림 firing 처음 보임 서버응답없음 x.x.x.x:8008 16:18:05
+알림 firing 처음 보임 서버응답없음 x.x.x.x:9100 16:18:05
+알림 firing 처음 보임 서버응답없음 x.x.x.x:9187 16:18:05
+알림 firing 처음 보임 은행조회실패 x.x.x.x:8000 16:16:35
+알림 firing 처음 보임 은행조회실패 x.x.x.x:8000 16:16:35
+Nov 23 16:16:45 moim-db1 patroni[64637]: 2026-11-23 16:16:45,331 ERROR: Error communicating with DCS
+Nov 23 16:16:45 moim-db1 patroni[64637]: 2026-11-23 16:16:45,333 INFO: demoting self because DCS is not accessible and I was a leader
+Nov 23 16:16:48 moim-db1 patroni[64637]: 2026-11-23 16:16:48,729 INFO: Selected new etcd server http://x.x.x.x:2379
+Nov 23 16:16:58 moim-db1 patroni[64637]: 2026-11-23 16:16:58,376 ERROR: Error communicating with DCS
+Nov 23 16:16:59 moim-db1 patroni[64637]: 2026-11-23 16:16:59,182 WARNING: AsyncExecutor is busy, demoting from the main thread
+Nov 23 16:17:35 moim-db1 patroni[67011]: 2026-11-23 16:17:35.926 KST [67011] FATAL:  lock file "postmaster.pid" already exists
+Nov 23 16:16:58 moim-db2 patroni[56495]: 2026-11-23 16:16:58,382 INFO: promoted self to leader by acquiring session lock
+moim-app1 | CHANGED | rc=0 >>
+
+moim-app2 | CHANGED | rc=0 >>
+
+분리 중 db1에만 있고 db2에는 없는 쓰기:        1건 (0이면 장부 안 갈라짐). 풀기 직전 db1 읽기전용 여부: t

@@ -1,0 +1,18 @@
+- name: restart postgresql
+  when: not (patroni_active | default(false))
+  ansible.builtin.service:
+    name: postgresql
+    state: restarted
+
+# Patroni 관리 중에는 서비스를 직접 재시작하지 않는다(재시작하면 주 서버가 넘어갈 수 있음). 설정만 다시 읽힌다
+- name: reload patroni after db config
+  listen: restart postgresql
+  when: patroni_active | default(false)
+  ansible.builtin.systemd:
+    name: patroni
+    state: reloaded
+
+- name: restart postgres exporter
+  ansible.builtin.service:
+    name: prometheus-postgres-exporter
+    state: restarted

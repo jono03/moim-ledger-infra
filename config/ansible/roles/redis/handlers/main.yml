@@ -1,0 +1,9 @@
+- name: restart redis
+  ansible.builtin.service:
+    name: redis-server
+    state: restarted
+
+- name: restart redis exporter
+  ansible.builtin.service:
+    name: prometheus-redis-exporter
+    state: restarted

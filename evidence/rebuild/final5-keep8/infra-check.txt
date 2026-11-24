@@ -1,0 +1,19 @@
+PASS VM 13대
+PASS cloudstack_vpc.service
+PASS cloudstack_vpc.external
+PASS cloudstack_vpc.vault
+PASS cloudstack_network.public
+PASS cloudstack_network.app
+PASS cloudstack_network.data
+PASS cloudstack_loadbalancer_rule.https
+PASS cloudstack_port_forward.bastion
+PASS 배스천 SSH (키 로그인)
+PASS MTU 1450, 1450바이트 패킷 통과
+PASS 배스천 경유 x.x.x.x (nginx)
+PASS 배스천 경유 x.x.x.x (app)
+PASS 배스천 경유 x.x.x.x (db)
+PASS 비밀번호 로그인 거부
+PASS 데이터 구역은 배스천 없이 닿지 않음
+
+LB 주소: x.x.x.x  (3단계 전에는 Nginx가 없어 응답하지 않는 게 정상)
+전부 통과

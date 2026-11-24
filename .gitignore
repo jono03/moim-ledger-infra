@@ -1,0 +1,49 @@
+# 시크릿과 Terraform 상태 (제출물·공개 저장소 금지)
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfplan
+tf.plan
+crash.log
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+kubeconfig*
+inventory.ini
+
+# 수업 자료 (재배포 금지)
+W0*_*.pdf
+기말과제_*.pdf
+
+# 로컬 도구·임시 파일
+.DS_Store
+node_modules/
+*.log
+
+.venv/
+__pycache__/
+*.db
+
+# 배포 비밀 값과 인벤토리
+config/ansible/group_vars/all/secrets.yml
+config/ansible/inventory.ini
+config/ansible/ssh.cfg
+.tools/
+
+# terraform show -json 결과에는 민감 변수가 평문으로 들어간다
+plan.json
+*.plan.json
+*.tfplan.json
+terraform/**/plan.log
+terraform/**/apply*.log
+terraform/**/*.log
+config/ansible/*.log
+
+# 시연 영상 원본: 주소창에 IP가 보인다. 편집본(demo.mp4)만 제출
+evidence/video/demo-raw.mov
+
+# 리포트 PDF를 만들 때 생기는 중간 파일
+docs/REPORT.html

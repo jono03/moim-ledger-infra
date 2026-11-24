@@ -1,0 +1,47 @@
+# 시험 전에 가짜 데이터를 처음 상태로 되돌린다 (은행 거래, 앱 데이터, 로그인 실패 기록)
+# 사용: ansible-playbook reset.yml
+- name: 가짜 은행 초기화
+  hosts: bank
+  become: true
+  tasks:
+    - name: 은행 DB 지우고 다시 켜기
+      ansible.builtin.shell: |
+        systemctl stop moim-bank
+        rm -f /var/lib/moim-bank/bank.db
+        systemctl start moim-bank
+      changed_when: true
+
+    - name: 은행 응답 대기
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ bank_port }}/health"
+      register: bank_health
+      until: bank_health.status == 200
+      retries: 15
+      delay: 2
+
+- name: 앱 데이터 초기화
+  hosts: app[0]
+  become: true
+  tasks:
+    - name: seed --reset
+      become_user: moim
+      ansible.builtin.shell: |
+        set -a; . /etc/moim/app.env; set +a
+        MOIM_SEED_PASSWORD='{{ seed_password }}' MOIM_BANK_INITIAL_KEY='{{ bank_initial_key }}' \
+          {{ app_dir }}/venv/bin/python -m moim.seed --reset
+      args:
+        chdir: "{{ app_dir }}/backend"
+        executable: /bin/bash
+      changed_when: true
+      no_log: true
+
+- name: 로그인 실패 기록 지우기
+  hosts: redis[0]
+  become: true
+  tasks:
+    - name: loginfail 키 삭제
+      ansible.builtin.shell: |
+        export REDISCLI_AUTH='{{ redis_password }}'
+        redis-cli --scan --pattern 'loginfail:*' | xargs -r redis-cli del
+      changed_when: true
+      no_log: true

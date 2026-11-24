@@ -1,0 +1,61 @@
+# terraform output -raw ansible_inventory > ../../config/ansible/inventory.ini
+[bastion]
+${prefix}-bastion ansible_host=${bastion} private_ip=${vms["bastion"].ip}
+
+[nginx]
+%{ for k, v in vms ~}
+%{ if v.role == "nginx" ~}
+${prefix}-${k} ansible_host=${v.ip}
+%{ endif ~}
+%{ endfor ~}
+
+[monitoring]
+${prefix}-mon ansible_host=${vms.mon.ip}
+
+[app]
+%{ for k, v in vms ~}
+%{ if v.role == "app" ~}
+${prefix}-${k} ansible_host=${v.ip}
+%{ endif ~}
+%{ endfor ~}
+
+[redis]
+%{ for k, v in vms ~}
+%{ if v.role == "redis" ~}
+${prefix}-${k} ansible_host=${v.ip}
+%{ endif ~}
+%{ endfor ~}
+
+[db]
+%{ for k, v in vms ~}
+%{ if v.role == "db" ~}
+${prefix}-${k} ansible_host=${v.ip}
+%{ endif ~}
+%{ endfor ~}
+
+[bank]
+${prefix}-bank ansible_host=${external} ansible_port=2201
+
+[loadgen]
+${prefix}-loadgen ansible_host=${external} ansible_port=2202
+
+[backup]
+${prefix}-backup ansible_host=${vault}
+
+[service:children]
+nginx
+monitoring
+app
+redis
+db
+
+[service:vars]
+ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new -o ProxyCommand="ssh -i ~/.ssh/moim_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -W %h:%p ubuntu@${bastion}"'
+
+[all:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/moim_ed25519
+lb_ip=${lb}
+bank_public_ip=${external}
+service_nat_ip_inv=${service_nat}
+vault_public_ip=${vault}

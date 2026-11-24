@@ -1,0 +1,35 @@
+# Terraform이 붙인 데이터 디스크를 찾아 포맷하고 mount_point에 붙인다.
+- name: 루트가 아닌 빈 디스크 찾기
+  ansible.builtin.shell: |
+    set -o pipefail
+    root=$(lsblk -no PKNAME "$(findmnt -no SOURCE /)")
+    lsblk -dnpo NAME,TYPE | awk '$2=="disk"{print $1}' | while read -r d; do
+      [ "$(basename "$d")" = "$root" ] && continue
+      echo "$d"; break
+    done
+  args:
+    executable: /bin/bash
+  register: data_disk
+  changed_when: false
+  failed_when: data_disk.stdout == ""
+
+- name: 파일 시스템이 없으면 ext4로 만듦
+  ansible.builtin.shell: blkid {{ data_disk.stdout }} || mkfs.ext4 -q -L moimdata {{ data_disk.stdout }}
+  register: mkfs
+  changed_when: mkfs.stdout == ''
+
+- name: 마운트 지점
+  ansible.builtin.file:
+    path: "{{ mount_point }}"
+    state: directory
+    mode: "0755"
+
+- name: 부팅 때 자동 마운트
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^LABEL=moimdata '
+    line: "LABEL=moimdata {{ mount_point }} ext4 defaults,nofail 0 2"
+
+- name: 지금 마운트
+  ansible.builtin.shell: mountpoint -q {{ mount_point }} || mount {{ mount_point }}
+  changed_when: false

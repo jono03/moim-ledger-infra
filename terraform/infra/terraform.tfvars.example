@@ -1,0 +1,6 @@
+# terraform.tfvars로 복사한 뒤 값을 채운다. terraform.tfvars는 git에 올리지 않는다.
+api_key    = ""
+secret_key = ""
+
+# 학교 VPN 대역. 관리자 SSH와 시연 화면을 이 대역에서만 연다.
+# admin_cidrs = ["10.100.0.0/16"]

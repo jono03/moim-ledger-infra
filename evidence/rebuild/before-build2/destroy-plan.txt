@@ -1,0 +1,11 @@
+  # cloudstack_network.app will be destroyed
+  # cloudstack_network.data will be destroyed
+  # cloudstack_network.public will be destroyed
+  # cloudstack_network.vault will be destroyed
+  # cloudstack_network_acl.app will be destroyed
+  # cloudstack_network_acl.data will be destroyed
+  # cloudstack_network_acl.public will be destroyed
+  # cloudstack_network_acl.vault will be destroyed
+  # cloudstack_vpc.service will be destroyed
+  # cloudstack_vpc.vault will be destroyed
+Plan: 0 to add, 0 to change, 10 to destroy.

@@ -1,0 +1,14 @@
+listen_addresses = 'localhost,{{ ansible_host }}'
+wal_level = replica
+max_wal_senders = 5
+max_replication_slots = 5
+wal_keep_size = 512MB
+hot_standby = on
+# 표는 한 장도 잃지 않는다: 대기 서버까지 기록되어야 응답한다(CAP에서 C를 고름)
+synchronous_commit = on
+{% if patroni_enabled | default(false) %}
+# synchronous_standby_names는 Patroni(synchronous_mode)가 정한다
+{% else %}
+synchronous_standby_names = 'ANY 1 (*)'
+{% endif %}
+password_encryption = scram-sha-256

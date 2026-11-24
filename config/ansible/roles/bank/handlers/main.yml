@@ -1,0 +1,5 @@
+- name: restart bank
+  ansible.builtin.systemd:
+    name: moim-bank
+    state: restarted
+    daemon_reload: true

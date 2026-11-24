@@ -1,0 +1,30 @@
+# 비밀 값은 secrets.yml(git 제외)에 둔다. make-secrets.sh가 만든다.
+app_dir: /opt/moim
+app_port: 8000
+# uvicorn 작업자 수. 2(코어 수)로 늘리면 처리량이 늘지만 앱 지표(/metrics)가 작업자마다 따로 세져
+# 수집할 때마다 다른 값을 읽는다(요청 수·오류율 알림이 흔들림). 지표를 합쳐 세기 전까지 1로 둔다(evidence/load/summary.md)
+app_workers: 1
+bank_port: 8090
+db_name: moim
+db_user: moim
+redis_primary: "{{ hostvars[groups['redis'][0]]['ansible_host'] }}"
+db_primary: "{{ hostvars[groups['db'][0]]['ansible_host'] }}"
+service_cidr: 10.10.0.0/16
+app_cidr: 10.10.2.0/24
+public_cidr: 10.10.1.0/24
+data_cidr: 10.10.3.0/24
+
+# DB 자동 전환(S1). etcd 3대(db 2대 + mon)가 과반으로 주 서버를 정하고, Patroni가 승격한다
+patroni_enabled: true
+patroni_scope: moim
+etcd_members: "{{ groups['db'] + groups['monitoring'] }}"
+
+# Redis 자동 전환. Sentinel 3개(redis 2대 + mon)가 과반(2)으로 주 서버 장애를 판단하고 대기 서버를 승격한다.
+# 앱은 Sentinel에게 지금 주 서버를 물어 붙는다. false면 예전처럼 redis1 고정 + 수동 전환
+redis_sentinel_enabled: true
+redis_sentinel_master: moim
+redis_sentinel_members: "{{ groups['redis'] + groups['monitoring'] }}"
+
+# 서비스 VPC가 밖으로 나갈 때 쓰는 주소. 은행은 이 주소를 "등록된 호출 주소"로 본다(S4 탐지)
+# 인벤토리에 없으면(예전 인벤토리) Terraform 출력에서 읽는다
+service_nat_ip: "{{ hostvars[inventory_hostname]['service_nat_ip_inv'] | default((lookup('pipe', 'terraform -chdir=' ~ (playbook_dir ~ '/../../terraform/infra') | quote ~ ' output -json public_ips') | from_json).service_nat) }}"

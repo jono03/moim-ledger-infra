@@ -1,0 +1,24 @@
+# S1 측정 뒤 원래 구성(db1 주, db2 대기)으로 되돌린다. 시험 중 db2에 쌓인 시험용 쓰기는 버린다(가짜 데이터).
+# 사용: ansible-playbook s1-restore.yml && ansible-playbook site.yml -l db,app
+- name: db1 다시 켜기
+  hosts: "{{ groups['db'][0] }}"
+  become: true
+  tasks:
+    - name: PostgreSQL 시작 (kill로 죽은 건 상위 postgresql이 아니라 인스턴스 유닛이다)
+      ansible.builtin.service:
+        name: postgresql@16-main
+        state: started
+    - name: 예전 복제 슬롯 삭제 (db2를 새로 복사할 때 다시 만든다)
+      become_user: postgres
+      ansible.builtin.command: >
+        psql -tAc "SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE slot_name = '{{ groups['db'][1] | replace('-', '_') }}'"
+      changed_when: true
+
+- name: db2를 대기 서버로 되돌릴 준비
+  hosts: "{{ groups['db'][1] }}"
+  become: true
+  tasks:
+    - name: 승격된 db2 중지 (standby.signal이 없으니 site.yml이 db1에서 다시 복사한다)
+      ansible.builtin.service:
+        name: postgresql@16-main
+        state: stopped

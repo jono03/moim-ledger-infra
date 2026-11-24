@@ -1,0 +1,73 @@
+# 전체 설치. 서비스 VPC 안의 서버는 배스천을 거쳐 들어간다(인벤토리 참고).
+- name: 공통 설정
+  hosts: all
+  become: true
+  roles: [common]
+
+- name: Redis (세션·캐시, 주·대기)
+  hosts: redis
+  become: true
+  roles: [redis]
+
+- name: Redis Sentinel (자동 전환, redis 2대 + mon)
+  hosts: redis:monitoring
+  become: true
+  roles:
+    - role: sentinel
+      when: redis_sentinel_enabled | bool
+
+- name: PostgreSQL (주·대기, 동기 복제)
+  hosts: db
+  become: true
+  serial: 1
+  roles: [db]
+
+- name: etcd (Patroni 합의용, db 2대 + mon)
+  hosts: db:monitoring
+  become: true
+  roles:
+    - role: etcd
+      when: patroni_enabled | bool
+
+- name: Patroni (DB 자동 전환)
+  hosts: db
+  become: true
+  serial: 1
+  roles:
+    - role: patroni
+      when: patroni_enabled | bool  # false면 S1 개선 전 구성(스트리밍 복제 + 수동 승격)
+
+- name: DB 백업 작업 (주 서버에서만, 보관 VPC로)
+  hosts: db
+  become: true
+  roles: [dbbackup]
+
+- name: 가짜 은행
+  hosts: bank
+  become: true
+  roles: [bank]
+
+- name: 앱 서버
+  hosts: app
+  become: true
+  roles: [app]
+
+- name: Nginx (TLS, 화면, 앱으로 분배)
+  hosts: nginx
+  become: true
+  roles: [nginx]
+
+- name: 백업 보관
+  hosts: backup
+  become: true
+  roles: [backup]
+
+- name: 관측 (Prometheus, Alertmanager, Grafana)
+  hosts: monitoring
+  become: true
+  roles: [monitoring]
+
+- name: 부하 발생기 (k6)
+  hosts: loadgen
+  become: true
+  roles: [loadgen]

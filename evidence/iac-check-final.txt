@@ -1,0 +1,39 @@
+
+== fmt
+
+== validate
+Success! The configuration is valid.
+
+
+== tflint
+
+== trivy
+
+Report Summary
+
+┌────────┬────────────────────────┬───────────────────┐
+│ Target │          Type          │ Misconfigurations │
+├────────┼────────────────────────┼───────────────────┤
+│ .      │ terraformplan-snapshot │         0         │
+└────────┴────────────────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+== checkov
+
+
+== 정책 단위 시험
+
+[32m5 tests, 5 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped[0m
+
+== plan 정책 검사
+
+[32m7 tests, 7 passed, 0 warnings, 0 failures, 0 exceptions[0m
+
+== gitleaks (커밋될 파일)
+[90m1:12AM[0m [32mINF[0m [1mscanned ~216533 bytes (216.53 KB) in 26ms[0m
+[90m1:12AM[0m [32mINF[0m [1mno leaks found[0m
+
+전부 통과

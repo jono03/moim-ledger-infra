@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>입금 시뮬레이터 · 가람은행 테스트 서버</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="notice">가짜 은행입니다. 실제 돈은 움직이지 않으며, 모임장부와는 별개의 서버입니다</div>
+<header class="topbar">
+  <div class="brand">
+    <strong>가람은행 테스트 서버</strong>
+    <span class="muted small">입금 시뮬레이터</span>
+  </div>
+  <nav class="nav" aria-label="주 메뉴">
+    <a class="active" href="./" aria-current="page">입금 발생</a>
+    <a id="app-link" href="#">모임장부로 이동</a>
+  </nav>
+</header>
+<main class="page">
+  <div>
+    <h1>입금 발생시키기</h1>
+    <p class="muted" style="margin-top: 4px">여기서 만든 입금은 모임장부가 다음 조회 때 가져가 회비와 대조합니다</p>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+  <div id="app" class="page" style="padding: 0; max-width: none; margin: 0; width: 100%"></div>
+</main>
+<script src="js/config.js"></script>
+<script type="module" src="js/bank.js"></script>
+</body>
+</html>

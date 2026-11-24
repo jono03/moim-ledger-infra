@@ -1,0 +1,30 @@
+# S1 개선 전: 주 DB(db1)가 죽었을 때 운영자가 손으로 하는 절차(런북).
+# 알림(DB접속불가)을 보고 실행한다. 사용: ansible-playbook s1-manual-promote.yml
+- name: 대기 DB(db2)를 주 서버로 승격
+  hosts: "{{ groups['db'][1] }}"
+  become: true
+  become_user: postgres
+  tasks:
+    - name: 승격
+      ansible.builtin.command: psql -tAc "SELECT pg_promote(wait => true)"
+      changed_when: true
+    - name: 이제 붙을 대기 서버가 없으니 동기 복제 조건을 끈다 (안 끄면 쓰기가 끝나지 않음)
+      ansible.builtin.shell: |
+        psql -c "ALTER SYSTEM SET synchronous_standby_names = ''"
+        psql -c "SELECT pg_reload_conf()"
+      changed_when: true
+
+- name: 앱이 새 주 서버를 보게 바꿈
+  hosts: app
+  become: true
+  tasks:
+    - name: DB 주소를 db2로
+      ansible.builtin.replace:
+        path: /etc/moim/app.env
+        regexp: '@{{ hostvars[groups["db"][0]]["ansible_host"] | regex_escape }}:5432/'
+        replace: '@{{ hostvars[groups["db"][1]]["ansible_host"] }}:5432/'
+      no_log: true
+    - name: 앱 재시작
+      ansible.builtin.systemd:
+        name: moim-app
+        state: restarted

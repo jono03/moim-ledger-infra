@@ -1,0 +1,4 @@
+- name: restart sentinel
+  ansible.builtin.service:
+    name: redis-sentinel
+    state: restarted

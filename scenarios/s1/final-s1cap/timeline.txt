@@ -1,0 +1,15 @@
+11:03:54 부하 시작 (6m, 읽기 10/s, 쓰기 2/s). 60초 뒤 db1 강제 종료 예약
+11:05:11 db1 강제 종료 확인 (auto, db1 시각 11:05:02)
+11:05:11 부하가 끝나기를 기다림
+11:09:56 부하 끝
+-- 서버 기록
+알림 firing 처음 보임 DB동기대기없음  11:06:47
+알림 firing 처음 보임 DB자동전환발생 x.x.x.x:8008 11:05:47
+알림 firing 처음 보임 DB접속불가 x.x.x.x:9187 11:06:32
+알림 firing 처음 보임 서버응답없음 x.x.x.x:8008 11:06:32
+
+Nov 23 11:05:31 moim-db2 patroni[56495]: 2026-11-23 11:05:31,566 INFO: promoted self to leader by acquiring session lock
+moim-app1 | CHANGED | rc=0 >>
+
+moim-app2 | CHANGED | rc=0 >>
+

@@ -1,0 +1,87 @@
+- name: Nginx 설치
+  ansible.builtin.apt:
+    name: [nginx, prometheus-nginx-exporter]
+    state: present
+
+- name: 인증서 디렉터리
+  ansible.builtin.file:
+    path: /etc/nginx/tls
+    state: directory
+    mode: "0750"
+
+- name: 자체 서명 인증서 (도메인이 없어 공인 IP로 발급)
+  ansible.builtin.command: >
+    openssl req -x509 -newkey rsa:2048 -nodes -days 365
+    -keyout /etc/nginx/tls/moim.key -out /etc/nginx/tls/moim.crt
+    -subj "/CN={{ lb_ip }}" -addext "subjectAltName=IP:{{ lb_ip }}"
+  args:
+    creates: /etc/nginx/tls/moim.crt
+  notify: reload nginx
+
+- name: 화면 파일 복사
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../app/frontend/"
+    dest: /var/www/moim/
+    mode: preserve
+
+- name: 은행 주소를 화면 설정에 넣음
+  ansible.builtin.copy:
+    dest: /var/www/moim/js/config.js
+    mode: "0644"
+    content: |
+      window.MOIM_CONFIG = { bankUrl: 'http://{{ bank_public_ip }}:{{ bank_port }}/' };
+
+- name: 앱으로 넘길 때 공통 설정
+  ansible.builtin.copy:
+    dest: /etc/nginx/moim-proxy.conf
+    mode: "0644"
+    content: |
+      proxy_pass http://moim_app;
+      proxy_http_version 1.1;
+      proxy_set_header Connection "";
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto https;
+      proxy_connect_timeout 2s;
+      proxy_read_timeout 15s;
+      proxy_next_upstream error timeout http_502 http_503;
+  notify: reload nginx
+
+- name: 사이트 설정
+  ansible.builtin.template:
+    src: moim.conf.j2
+    dest: /etc/nginx/sites-available/moim
+    mode: "0644"
+  notify: reload nginx
+
+- name: 사이트 켜고 기본 사이트 끄기
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/moim
+    dest: /etc/nginx/sites-enabled/moim
+    state: link
+  notify: reload nginx
+
+- name: 기본 사이트 제거
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: reload nginx
+
+- name: Nginx 지표 수집기가 로컬 상태 페이지를 읽게 함
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus-nginx-exporter
+    mode: "0644"
+    content: |
+      ARGS="--nginx.scrape-uri=http://127.0.0.1:8080/nginx_status"
+  notify: restart nginx exporter
+
+- name: 설정 검사
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Nginx 켜기
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [nginx, prometheus-nginx-exporter]

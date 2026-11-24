@@ -1,0 +1,32 @@
+# push할 때 코드 점검. apply는 하지 않는다(사람이 VPN 안에서 plan을 확인하고 실행).
+name: check
+on: [push, pull_request]
+
+jobs:
+  terraform:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: terraform/infra
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - uses: terraform-linters/setup-tflint@v4
+      - run: tflint --init && tflint --recursive
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: terraform/infra
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+      - uses: open-policy-agent/setup-opa@v2
+      - name: 정책 규칙이 일부러 어긴 입력을 걸러내는지
+        run: opa test ../policy -v
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

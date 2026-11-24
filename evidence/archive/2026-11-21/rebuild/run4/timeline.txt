@@ -1,0 +1,15 @@
+00:49:05 [+0s] 1. destroy
+00:49:07 [+2s]    Plan: 0 to add, 0 to change, 44 to destroy.
+00:50:48 [+103s]    (101초, exit 0)
+00:50:48 [+103s] 2. apply (VM 동시 생성 3개, 구축 동안만 앱 구역 외부 통신 열기)
+00:50:49 [+104s]    Plan: 44 to add, 0 to change, 0 to destroy.
+00:55:18 [+373s]    (269초, exit 0)
+   VM: nginx1 45s db2 56s app1 46s redis2 1m32s redis1 15s bastion 11s backup 15s loadgen 16s bank 11s db1 21s nginx2 28s mon 28s app2 29s 
+00:55:18 [+373s] 3. 인벤토리, 예전 호스트 키·SSH 연결 정리
+00:55:18 [+373s]    VM 13대
+00:55:18 [+373s] 4. SSH 대기 (최대 10분. 3분 넘게 안 열리는 VM은 한 번 재부팅)
+00:55:28 [+383s]    13/13대 접속됨
+00:55:28 [+383s] 5. Ansible site.yml
+01:07:25 [+1100s]    (717초, exit 4)
+01:07:25 [+1100s]    실패 대상: [moim-app1]: [moim-app2]: [moim-backup]: [moim-bank]: [moim-bastion]: [moim-db1]: [moim-db2]: [moim-loadgen]: [moim-mon]: [moim-nginx1]: [moim-nginx2]: [moim-redis1]: [moim-redis2]:  → 한 번 더 (멱등)
+01:11:34 [+1349s]    (249초, exit 4)

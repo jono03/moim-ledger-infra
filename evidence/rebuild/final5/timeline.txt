@@ -1,0 +1,6 @@
+16:58:55 [+0s] 1. destroy
+16:58:56 [+1s]    Plan: 0 to add, 0 to change, 44 to destroy.
+17:00:42 [+107s]    (106초, exit 0)
+17:00:42 [+107s] 2. apply (VM 동시 생성 3개, 구축 동안만 앱 구역 외부 통신 열기)
+17:00:43 [+108s]    Plan: 44 to add, 0 to change, 0 to destroy.
+17:04:53 [+358s]    (250초, exit 1)

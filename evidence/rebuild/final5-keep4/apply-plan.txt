@@ -1,0 +1,11 @@
+  # cloudstack_loadbalancer_rule.http will be created
+  # cloudstack_loadbalancer_rule.https will be created
+  # cloudstack_port_forward.bastion will be created
+  # cloudstack_port_forward.external will be created
+  # cloudstack_port_forward.vault will be created
+  # module.vm["backup"].cloudstack_disk.data[0] will be created
+  # module.vm["db1"].cloudstack_disk.data[0] will be created
+  # module.vm["db2"].cloudstack_disk.data[0] will be created
+  # module.vm["mon"].cloudstack_disk.data[0] will be created
+  # module.vm["mon"].cloudstack_instance.this will be created
+Plan: 10 to add, 0 to change, 0 to destroy.

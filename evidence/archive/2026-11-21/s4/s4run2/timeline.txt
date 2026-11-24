@@ -1,0 +1,17 @@
+20:21:20 == 사고 전 상태
+20:21:22 앱 서버 → 인터넷(example.com) 응답: 200  (000이면 막힘)
+20:21:23 1. 유출 가정: 현재 은행 연결 키(garam_…) 확보
+20:21:23    커밋 전 검사(gitleaks)였다면: ['garam-bank-api-key', 'garam-bank-api-key', 'garam-bank-api-key']
+20:21:23 2. 낯선 주소에서 키로 거래 내역 조회: 200
+20:21:24    앱 서버에서 인터넷으로 나가는 통신: 200  (유출 경로가 될 수 있음)
+20:21:43 3. 탐지: 알림 '은행키외부사용' (키 사용 후 20초)
+20:21:45 4. 키 교체: /api/bank/rotate-key 200 
+20:21:45    유출된 키로 다시 조회: 401  (401이면 차단)
+20:21:47    앱의 입금 조회는 새 키로 정상: /api/deposits/sync 200 
+20:21:47    키 사용 → 차단 22초
+20:21:48 5. 외부 통신 차단 plan: Plan: 0 to add, 1 to change, 0 to destroy.
+cloudstack_network_acl_rule.app: Modifications complete after 17s [id=50e530d1-431e-4454-84e8-2451cdd329ad]
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+20:22:23    앱 서버 → 인터넷: 000  (000이면 막힘)
+20:22:24    앱의 입금 조회(은행만 허용): /api/deposits/sync 200 
+20:22:24 == 끝

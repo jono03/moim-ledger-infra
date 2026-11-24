@@ -1,0 +1,3 @@
+12:42:30 [+0s] 2. apply (VM 동시 생성 3개, 구축 동안만 앱 구역 외부 통신 열기)
+12:42:31 [+1s]    Plan: 10 to add, 0 to change, 0 to destroy.
+12:42:32 [+2s]    (1초, exit 1)

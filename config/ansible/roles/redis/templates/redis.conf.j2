@@ -1,0 +1,11 @@
+bind 0.0.0.0
+protected-mode yes
+requirepass {{ redis_password }}
+masterauth {{ redis_password }}
+maxmemory 256mb
+maxmemory-policy allkeys-lru
+appendonly yes
+{% if inventory_hostname != groups['redis'][0] and not (redis_sentinel_enabled | default(false)) %}
+replicaof {{ redis_primary }} 6379
+replica-read-only yes
+{% endif %}

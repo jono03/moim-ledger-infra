@@ -1,0 +1,70 @@
+# 보관 서버. DB에서 밀어 넣는 백업을 받기만 한다
+- name: 데이터 디스크를 보관 자리에 붙임
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: datadisk
+  vars:
+    mount_point: /srv/backup
+
+- name: 받는 계정 (로그인 셸 없이 정해진 명령만)
+  ansible.builtin.user:
+    name: backup-in
+    home: /srv/backup/home
+    shell: /bin/bash
+    password: "*"   # 비밀번호 로그인 불가. "!"(잠금)는 sshd 설정에 따라 키 로그인까지 막을 수 있음
+
+- name: 받는 폴더 (받는 계정은 쓰기만, 지우기는 root만)
+  ansible.builtin.file:
+    path: /srv/backup/incoming
+    state: directory
+    owner: root
+    group: backup-in
+    mode: "1730"
+
+- name: 받기 스크립트
+  ansible.builtin.copy:
+    dest: /usr/local/bin/backup-receive
+    mode: "0755"
+    content: |
+      #!/bin/bash
+      # authorized_keys의 command=로만 실행된다. 이름 형식이 맞는 새 파일만 받는다(덮어쓰기·읽기·삭제 불가)
+      set -euo pipefail
+      name="${SSH_ORIGINAL_COMMAND:-}"
+      [[ "$name" =~ ^moim-[0-9]{8}T[0-9]{6}-moim-db[0-9]+\.dump\.enc$ ]] || { echo "이름 형식이 아님" >&2; exit 1; }
+      dest=/srv/backup/incoming/$name
+      [ -e "$dest" ] && { echo "이미 있음" >&2; exit 1; }
+      umask 0237
+      cat > "$dest.part"
+      mv "$dest.part" "$dest"
+      logger -t backup-receive "받음 $name $(stat -c %s "$dest")바이트"
+
+- name: DB 서버들의 백업 키 읽기
+  ansible.builtin.slurp:
+    src: /var/lib/postgresql/.ssh/backup_ed25519.pub
+  delegate_to: "{{ item }}"
+  loop: "{{ groups['db'] }}"
+  register: db_keys
+
+- name: .ssh 폴더
+  ansible.builtin.file:
+    path: /srv/backup/home/.ssh
+    owner: backup-in
+    state: directory
+    mode: "0700"
+
+- name: 백업 키 등록 (정해진 명령만, 포워딩·셸 금지)
+  ansible.builtin.copy:
+    dest: /srv/backup/home/.ssh/authorized_keys
+    owner: backup-in
+    mode: "0600"
+    content: |
+      {% for k in db_keys.results %}
+      restrict,command="/usr/local/bin/backup-receive" {{ k.content | b64decode | trim }}
+      {% endfor %}
+
+- name: 오래된 백업 정리 (7일, root만)
+  ansible.builtin.cron:
+    name: moim backup retention
+    minute: "30"
+    hour: "4"
+    job: find /srv/backup/incoming -name 'moim-*.dump.enc' -mtime +7 -delete
