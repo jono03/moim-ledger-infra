@@ -14,6 +14,8 @@ jobs:
           fetch-depth: 0
       - uses: hashicorp/setup-terraform@v3
       - run: terraform fmt -check -recursive
+      # 코드가 VM에 넣을 공개키 파일을 읽으므로, CI에서는 버리는 임시 키를 만들어 둔다
+      - run: mkdir -p ~/.ssh && ssh-keygen -t ed25519 -N '' -q -f ~/.ssh/moim_ed25519
       - run: terraform init -backend=false -input=false
       - run: terraform validate
       - uses: terraform-linters/setup-tflint@v4
