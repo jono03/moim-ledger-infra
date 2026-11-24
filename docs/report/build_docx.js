@@ -7,6 +7,7 @@ const { execFileSync } = require("child_process");
 const {
   Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, ImageRun, Table, TableRow, TableCell,
   WidthType, ShadingType, BorderStyle, PageBreak, LevelFormat, Footer, PageNumber,
+  PageBorderDisplay, PageBorderOffsetFrom, PageBorderZOrder,
 } = require("docx");
 
 const DOCS = path.resolve(__dirname, "..");
@@ -72,10 +73,36 @@ function table(rows) {
   });
 }
 
+// 표지: 학교 레포트 양식(로고, 제목, 과목 정보, 목차, 파란 테두리)
+const SCHOOL_BLUE = "00529C";
+function coverParas(lines) {
+  const ls = lines.map(l => l.trim()).filter(Boolean);
+  const title = ls[0].replace(/^#\s*/, "");
+  const tocAt = ls.indexOf("## 목차");
+  const toc = ls.slice(tocAt + 1).filter(l => /^\d+\./.test(l));
+  const rule = { bottom: { style: BorderStyle.SINGLE, size: 12, color: SCHOOL_BLUE, space: 8 } };
+  const logo = path.join(__dirname, "img", "dku_logo.png");
+  const [lw, lh] = pngSize(logo);
+  const out = [
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 },
+      children: [new ImageRun({ type: "png", data: fs.readFileSync(logo), transformation: { width: 420, height: Math.round(lh * 420 / lw) } })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0, line: 312 }, children: [new TextRun({ text: "인프라 설계 및 구축 기말 과제", bold: true, size: 29 })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240, line: 312 }, border: rule, children: [new TextRun({ text: title, bold: true, size: 29 })] }),
+  ];
+  ls.slice(1, tocAt).forEach(l => out.push(new Paragraph({ spacing: { before: 120, after: 180 }, children: [new TextRun({ text: l, size: 26 })] })));
+  out.push(new Paragraph({ border: rule, spacing: { after: 240 }, children: [] }));
+  out.push(new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: "목차", size: 40 })] }));
+  toc.forEach(l => out.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: l, size: 19 })] })));
+  return out;
+}
+
 function build() {
-  const lines = fs.readFileSync(path.join(DOCS, "REPORT.md"), "utf8").split("\n");
+  const all = fs.readFileSync(path.join(DOCS, "REPORT.md"), "utf8").split("\n");
+  const firstBreak = all.findIndex(l => l.includes('class="page-break"'));
+  COVER = coverParas(all.slice(0, firstBreak));
+  const lines = all.slice(firstBreak + 1);
   const body = [];
-  let i = 0, cover = true, breakNext = false;
+  let i = 0, cover = false, breakNext = false;
   const para = (children, opts = {}) => body.push(new Paragraph({ children, spacing: { after: 120, line: 360 }, ...opts }));
   while (i < lines.length) {
     let l = lines[i];
@@ -148,6 +175,8 @@ function build() {
   return body;
 }
 
+let COVER = [];
+const BODY = build();
 const doc = new Document({
   styles: {
     default: { document: { run: { font: { ascii: FONT, eastAsia: FONT, hAnsi: FONT }, size: 21 } } },
@@ -168,10 +197,17 @@ const doc = new Document({
       style: { paragraph: { indent: { left: 400, hanging: 300 } } } }] },
   ] },
   sections: [{
-    properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1300, left: 1440, right: 1440 } } },
-    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
+    properties: { titlePage: true, page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1300, left: 1440, right: 1440 },
+      // 표지(첫 쪽)에만 학교 양식의 파란 테두리
+      borders: { pageBorders: { display: PageBorderDisplay.FIRST_PAGE, offsetFrom: PageBorderOffsetFrom.PAGE, zOrder: PageBorderZOrder.FRONT },
+        pageBorderTop: { style: BorderStyle.SINGLE, size: 36, color: SCHOOL_BLUE, space: 24 },
+        pageBorderBottom: { style: BorderStyle.SINGLE, size: 36, color: SCHOOL_BLUE, space: 24 },
+        pageBorderLeft: { style: BorderStyle.SINGLE, size: 36, color: SCHOOL_BLUE, space: 24 },
+        pageBorderRight: { style: BorderStyle.SINGLE, size: 36, color: SCHOOL_BLUE, space: 24 } } } },
+    footers: { first: new Footer({ children: [new Paragraph({ children: [] })] }),
+      default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
       children: [new TextRun({ children: [PageNumber.CURRENT], size: 18, color: "888888" })] })] }) },
-    children: build(),
+    children: [...COVER, new Paragraph({ children: [new PageBreak()] }), ...BODY],
   }],
 });
 

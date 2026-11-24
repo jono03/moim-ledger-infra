@@ -55,10 +55,13 @@
 |---|---|---|
 | Python-Markdown | 3.11.3 | BSD-3-Clause |
 | docx (npm) | 9.16.0 | MIT |
+| pypdf | 7.1.1 | BSD-3-Clause |
 | FFmpeg | 6.0 | LGPL-2.1+ (GPL 구성 요소 포함 빌드) |
 | Google Chrome (PDF·그림 변환) | | 무료 배포 소프트웨어 |
 
 시연 영상 자막은 macOS 기본 글꼴(Apple SD Gothic Neo)로 넣었다. 글꼴 파일은 결과물에 포함하지 않는다.
+
+리포트 표지의 단국대학교 로고(`docs/report/img/dku_logo.png`)는 학교 레포트 양식(A양식) 파일에 들어 있는 것을 그대로 썼다.
 
 ## 라이선스 메모
 
